@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: meadow-runway
+    name: launch-runway
     runtime: node
     plan: free
     buildCommand: npm run build

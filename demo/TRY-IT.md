@@ -1,6 +1,6 @@
-# Try it: Launch runway (Meadow)
+# Try it: Launch runway
 
-Live page: https://meadow-rollout.snehshah74.workers.dev
+Live page: the address of your deployed Worker
 
 Demo file: stores-demo.csv
 
