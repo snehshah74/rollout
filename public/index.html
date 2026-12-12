@@ -133,4 +133,11 @@ $('reset').onclick=()=>{load(D.makeSample());$('upmsg').textContent=''};
  if(link){T('ilink').value=link;readLink(link).then(function(ok){if(!ok&&saved)apply(saved,label||'Saved file','')})}
  else if(saved)apply(saved,label||'Saved file','');
 })();
-</script></body></html>
+</script><script>/*track*/(function(){var r='';try{var q=new URLSearchParams(location.search).get('r');if(q){r=q.toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40);sessionStorage.setItem('trk_r',r)}else r=sessionStorage.getItem('trk_r')||''}catch(e){}
+var t0=Date.now(),last='';
+function send(evt,n){try{fetch(location.origin+'/api/track',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({r:r,evt:evt,n:n||0}),keepalive:true}).catch(function(){})}catch(e){}}
+send('visit');
+var of=window.fetch;window.fetch=function(u,o){try{if(o&&o.method==='POST'&&typeof o.body==='string'&&/\/api\/agent(\?|$)/.test(String(u))){var b=JSON.parse(o.body);b.r=r;o=Object.assign({},o,{body:JSON.stringify(b)})}}catch(e){}return of.call(window,u,o)};
+var um=document.getElementById('upmsg');if(um)new MutationObserver(function(){var m=um.textContent||'',x=/^Loaded ([\d,]+)/i.exec(m);if(x&&m!==last&&Date.now()-t0>2500){last=m;send('upload',+x[1].replace(/,/g,''))}}).observe(um,{childList:true,characterData:true,subtree:true});
+})();</script>
+</body></html>

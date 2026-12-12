@@ -6,9 +6,9 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.csv': 'text/csv', '.js': '
 const send = (res, o) => { res.statusCode = o.status; Object.entries(corsHeaders(process.env)).forEach(([k, v]) => res.setHeader(k, v)); res.setHeader('content-type', 'application/json'); res.setHeader('cache-control', 'no-store'); res.end(o.body === null ? '' : JSON.stringify(o.body)); };
 const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0];
-  if (url === '/api/agent' || url === '/api/feed') {
+  if (url === '/api/agent' || url === '/api/feed' || url === '/api/track') {
     let b = ''; req.on('data', c => { b += c; if (b.length > 2.2e6) req.destroy(); });
-    req.on('end', async () => { let body; try { body = b ? JSON.parse(b) : {}; } catch (e) { body = {}; } send(res, await handle({ method: req.method, body, headers: req.headers, route: url === '/api/feed' ? 'feed' : 'agent' }, process.env)); });
+    req.on('end', async () => { let body; try { body = b ? JSON.parse(b) : {}; } catch (e) { body = {}; } send(res, await handle({ method: req.method, body, headers: req.headers, route: url === '/api/feed' ? 'feed' : url === '/api/track' ? 'track' : 'agent' }, process.env)); });
     return;
   }
   if (url === '/healthz') { res.end('ok'); return; }

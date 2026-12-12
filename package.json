@@ -1,3 +1,14 @@
-{ "name": "launch-runway", "version": "1.0.0", "private": true, "description": "Launch runway: every store's path to go-live on one timeline, what is stuck, and what clearing it unlocks.",
-  "scripts": { "build": "node build-pages.js", "test": "node test/run.js && node test/agent.js", "start": "node build-pages.js && node server.js" },
-  "engines": { "node": ">=18" } }
+{
+  "name": "launch-runway",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Launch runway: every store's path to go-live on one timeline, what is stuck, and what clearing it unlocks.",
+  "scripts": {
+    "build": "node build-pages.js",
+    "test": "node test/run.js && node test/agent.js && node test/track.js",
+    "start": "node build-pages.js && node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

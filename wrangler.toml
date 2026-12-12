@@ -1,4 +1,4 @@
-name = "rollout"
+name = "meadow-rollout"
 main = "worker.js"
 compatibility_date = "2026-01-01"
 keep_vars = true
@@ -9,3 +9,7 @@ binding = "ASSETS"
 #   npx wrangler secret put GROQ_API_KEY
 #   npx wrangler secret put ACCESS_CODE
 # Optional: ALLOWED_ORIGIN, DATA_URL, DATA_AUTH
+
+# Logs the tracking lines (visit, upload, run) so you can read them in the dashboard under Logs.
+[observability]
+enabled = true
