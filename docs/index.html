@@ -225,5 +225,5 @@ $('plan').onclick=async()=>{const msg=$('amsg');msg.style.display='none';$('step
  $('plan').disabled=false;$('plan').textContent='Rank the blockers'};
 $('load').onclick=()=>{const u=D.parseStores($('csv').value);if(u.error){$('upmsg').textContent=u.error;return}load({today:D.TODAY,stores:u.stores});$('upmsg').textContent='Loaded '+u.stores.length+' stores'+(u.skipped?', skipped '+u.skipped:'')+'. Dates are compared with '+fmt(D.TODAY)+'.'};
 $('reset').onclick=()=>{load(D.makeSample());$('upmsg').textContent=''};
-(function init(){let u=(window.APP_CONFIG&&window.APP_CONFIG.apiBase)||'';try{const q=new URLSearchParams(location.search).get('api');if(q){u=q;localStorage.setItem('mr_api',q)}else if(!u)u=localStorage.getItem('mr_api')||''}catch(e){}setApi(u);load(D.makeSample())})();
+(function init(){let u=(window.APP_CONFIG&&window.APP_CONFIG.apiBase)||'';try{const q=new URLSearchParams(location.search).get('api');if(q){u=q;localStorage.setItem('mr_api',q)}else if(!u)u=localStorage.getItem('mr_api')||''}catch(e){}if(!u){fetch(location.origin+'/api/agent').then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&typeof j.enabled==='boolean')setApi(location.origin)}).catch(function(){})}setApi(u);load(D.makeSample())})();
 </script></body></html>
