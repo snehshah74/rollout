@@ -1,0 +1,20 @@
+Store,Brand,MRR,Stage,Go-live target,Blocker,Blocker category,Blocked since
+CED-01,Cedar Tacos,1200,Network check,2026-12-11,Corporate IT has not allow-listed the recorder devices,customer_it,2026-11-18
+CED-02,Cedar Tacos,1300,Network check,2026-12-10,Corporate IT has not allow-listed the recorder devices,customer_it,2026-11-18
+CED-03,Cedar Tacos,900,Network check,2026-12-15,Corporate IT has not allow-listed the recorder devices,customer_it,2026-11-18
+CED-04,Cedar Tacos,1300,Recording rules set,2026-12-18,,,
+CED-05,Cedar Tacos,1200,Recording rules set,2026-12-28,,,
+CED-06,Cedar Tacos,1300,Staff trained,2027-01-11,,,
+CED-07,Cedar Tacos,1200,Staff trained,2027-01-18,,,
+CED-08,Cedar Tacos,1000,Live,2026-11-16,,,
+LAK-01,Lakeshore Subs,1400,Hardware shipped,2026-12-13,Replacement cameras are stuck at customs,hardware,2026-12-02
+LAK-02,Lakeshore Subs,1000,Hardware shipped,2026-12-13,Replacement cameras are stuck at customs,hardware,2026-12-02
+LAK-03,Lakeshore Subs,1300,Hardware shipped,2026-12-13,Replacement cameras are stuck at customs,hardware,2026-12-02
+LAK-04,Lakeshore Subs,1200,Hardware shipped,2026-12-10,Replacement cameras are stuck at customs,hardware,2026-12-02
+LAK-05,Lakeshore Subs,900,Recording rules set,2026-12-31,,,
+LAK-06,Lakeshore Subs,900,Live,2026-12-04,,,
+MAP-01,Maple and Rye,900,Staff trained,2026-12-17,Manager training has not been booked,training,2026-11-27
+MAP-02,Maple and Rye,1600,Staff trained,2026-12-10,Manager training has not been booked,training,2026-11-27
+MAP-03,Maple and Rye,900,Staff trained,2026-12-07,Manager training has not been booked,training,2026-11-27
+MAP-04,Maple and Rye,1400,Recording rules set,2026-12-25,,,
+MAP-05,Maple and Rye,1100,Live,2026-12-03,,,
