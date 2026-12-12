@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Launch runway</title>
+<style>
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-500-normal.woff2) format("woff2");font-weight:500}
+:root{--bg:#FBFAF6;--card:#fff;--ink:#14130F;--ink2:#58564C;--ink3:#8D8B7F;--line:#E4E1D4;--sign:#FFC62B;--red:#D93A2B;--amb:#E08A00;--ok:#1F8A5B;--ui:DMS,system-ui,sans-serif;--mono:DMM,ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--ui)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.page{max-width:1240px;margin:0 auto;padding:24px 24px 56px}
+.sign{display:inline-block;background:var(--ink);color:var(--sign);font:700 clamp(26px,3.6vw,40px)/1 var(--ui);padding:10px 18px 12px;border-radius:6px;letter-spacing:-.01em}
+.top{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}.nums{display:flex;gap:28px;flex-wrap:wrap;margin-left:auto}.nums div b{display:block;font:500 30px/1.05 var(--mono);letter-spacing:-.03em}.nums div b.r{color:var(--red)}.nums div span{font-size:13.5px;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px}.card h2{margin:0 0 2px;font-size:20px;font-weight:700}.s{margin:0 0 12px;color:var(--ink2);font-size:14.5px}
+.rw{overflow-x:auto}.rw svg{display:block;min-width:900px;width:100%;height:auto}.rw text{font:400 12.5px var(--ui);fill:var(--ink)}.rw .m{font:400 11px var(--mono);fill:var(--ink3)}.rw .b{font-weight:700;font-size:13.5px}.rw .row{cursor:pointer}.rw .row:hover .hit{fill:#FFF8E1}.rw .row.sel .hit{fill:#FFF1BD}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:6px}.legend i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}@media(max-width:960px){.cols{grid-template-columns:1fr}.page{padding:16px 14px 40px}}
+.cols>div{min-width:0}
+.bl{border-top:1px solid var(--line);padding:12px 0}.bl:first-of-type{border-top:0}.bl h3{margin:0;font-size:16.5px}.bl .meta{font:400 12.5px var(--mono);color:var(--ink2);margin:2px 0 6px}.bl .tag{display:inline-block;background:var(--sign);color:var(--ink);font:700 11.5px var(--ui);padding:1px 7px;border-radius:3px;margin-left:6px;vertical-align:1px}
+.bl .ask{background:#F6F3E6;border-radius:8px;padding:8px 10px;font-size:14.5px;margin:6px 0}.bl .why{font-size:14.5px;color:var(--ink2);margin:4px 0}
+.det{font-size:15px}.det b{font-weight:700}.det .k{color:var(--ink2)}
+.btn{height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--ink);background:var(--card)}.btn.pri{background:var(--ink);color:var(--sign);font-weight:700}.btn:disabled{opacity:.5}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input[type=text],input[type=password]{height:38px;border:1px solid var(--ink);background:#fff;border-radius:8px;padding:0 10px;min-width:0;flex:1 1 160px}
+.agentmsg{display:none;margin-top:8px;background:#FBE1DD;color:#7B1E14;padding:8px 12px;border-radius:8px;font-size:14.5px}
+#steps{list-style:none;margin:10px 0 0;padding:0;color:var(--ink2);font-size:14px}#steps li{padding:2px 0 2px 16px;position:relative}#steps li:before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;background:var(--sign);border:1px solid var(--ink)}
+.planout{display:none;margin-top:12px;border:1px solid var(--ink);border-radius:8px;padding:12px 14px;font-size:15.5px}.planout ol{margin:6px 0;padding-left:20px}.planout li{margin:5px 0}
+details.conn{margin-top:10px;color:var(--ink2);font-size:14px}details.conn summary{cursor:pointer}details .row2{margin-top:8px}.small{font-size:13px;color:var(--ink3)}
+textarea{width:100%;height:80px;background:#fff;border:1px solid var(--ink);border-radius:8px;font:12px var(--mono);padding:8px}
+</style></head><body><div class="page">
+<div class="top"><span class="sign">Rollout runway</span><div class="nums" id="nums"></div></div>
+<div class="card"><h2>Every store's path to go-live</h2><p class="s" id="rsub"></p><div class="rw" id="rw"></div>
+<div class="legend"><span><i style="background:#D93A2B"></i>blocked, days stuck</span><span><i style="background:#E08A00"></i>past target, not blocked</span><span><i style="background:#14130F"></i>target go-live</span><span><i style="background:#1F8A5B"></i>live</span><span><i style="background:#FFC62B;border:1px solid #14130F"></i>today</span></div></div>
+<div class="cols"><div>
+ <div class="card"><h2>What to clear first</h2><p class="s">Blockers grouped by customer and cause, with the revenue waiting behind each.</p><div id="bls"></div></div>
+ <div class="card det" id="det"></div></div>
+ <div>
+ <div class="card"><h2>Ask the agent</h2><p class="s" id="amode"></p>
+  <div class="row2"><input type="text" id="q" placeholder="Ask about this rollout" aria-label="Question for the agent"></div>
+  <div class="row2" style="margin-top:8px"><input type="password" id="code" placeholder="Access code" aria-label="Access code" autocomplete="off" style="display:none"><button class="btn pri" id="plan">Rank the blockers</button></div>
+  <div class="agentmsg" id="amsg"></div><ul id="steps"></ul><div class="planout" id="planout"></div>
+  <details class="conn"><summary>Connect an agent backend</summary><div class="row2"><input type="text" id="apiurl" placeholder="https://your-backend.example" aria-label="Backend address"><button class="btn" id="conbtn">Connect</button></div></details>
+  <p class="small" style="margin-top:10px">The agent reads the rollout with tools and sizes each option before it ranks. Blockers open 21 days or more always stay on top. Owners, fixes and customer messages come from a fixed list; revenue is calculated from the roster.</p></div>
+ <div class="card"><h2>Use your own stores</h2><p class="s">Paste a store list with store, brand, stage (0 to 6, or a stage name), and optionally mrr, go-live target, blocker, blocker category and blocked since (YYYY-MM-DD).</p><textarea id="csv" placeholder="store,brand,mrr,stage,go_live_target,blocker,blocked_since" aria-label="Store list"></textarea><div class="row2" style="margin-top:8px"><button class="btn" id="load">Load stores</button><button class="btn" id="reset">Back to sample</button><span class="small" id="upmsg"></span></div></div>
+ </div></div></div>
+<script src="config.js"></script>
+<script>
+/*BUNDLE*/
+const D=DOMAIN,$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let data,A,sel=null,api='',planOrder=null,planReason={};
+function load(d){data=d;A=D.analyze(d.stores,d.today);sel=A.groups[0]?A.groups[0].stores[0]:null;planOrder=null;$('planout').style.display='none';$('steps').innerHTML='';paint()}
+const fmt=ds=>{const d=new Date(D.dn(ds)*864e5);return d.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})};
+function runway(){const today=D.dn(A.today),bs=[];A.stores.forEach(s=>{const t=D.dn(s.target);if(t!=null)bs.push(t);if(s.blocker&&D.dn(s.blocker.since)!=null)bs.push(D.dn(s.blocker.since));if(s.live&&D.dn(s.live)!=null)bs.push(D.dn(s.live))});
+ const lo=Math.min(today-14,...bs)-3,hi=Math.max(today+14,...bs)+4,LW=210,W=1100,TW=W-LW-20,RH=26,x=d=>LW+(d-lo)/(hi-lo)*TW;
+ const brands=[...new Set(A.stores.map(s=>s.brand))];let y=34,o='',rows=[];
+ brands.forEach(b=>{const ss=A.stores.filter(s=>s.brand===b).sort((a,c)=>(c.status==='blocked')-(a.status==='blocked')||(D.dn(a.target)||0)-(D.dn(c.target)||0));
+  const w=ss.reduce((t,s)=>t+s.waiting,0);rows.push({brand:b,y,w});y+=30;ss.forEach(s=>{rows.push({s,y});y+=RH});y+=8});
+ const H=y+8;
+ o+='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Store timeline with today marker">';
+ const ticks=[];for(let d=Math.ceil(lo/7)*7;d<=hi;d+=7)ticks.push(d);
+ ticks.forEach(d=>{const near=Math.abs(x(d)-x(today))<34;o+='<line x1="'+x(d)+'" x2="'+x(d)+'" y1="22" y2="'+H+'" stroke="#EFEBDD"/><text class="m" x="'+x(d)+'" y="14" text-anchor="middle">'+fmt(D.ds(d))+'</text>'});
+ rows.forEach(r=>{if(r.brand){o+='<rect x="0" y="'+(r.y-2)+'" width="'+W+'" height="26" fill="#F3F0E2"/><text class="b" x="8" y="'+(r.y+15)+'">'+esc(r.brand)+'</text><text class="m" x="'+(W-12)+'" y="'+(r.y+15)+'" text-anchor="end">'+(r.w?D.money(r.w)+' a month waiting':'all live')+'</text>';return}
+  const s=r.s,cy=r.y+RH/2,isSel=sel===s.id;o+='<g class="row'+(isSel?' sel':'')+'" data-id="'+esc(s.id)+'" tabindex="0" role="button" aria-label="'+esc(s.id+', '+s.status)+'"><rect class="hit" x="0" y="'+r.y+'" width="'+W+'" height="'+RH+'" fill="transparent"/>';
+  o+='<text x="8" y="'+(cy+4)+'">'+esc(s.id)+'</text>';for(let i=0;i<6;i++)o+='<circle cx="'+(86+i*13)+'" cy="'+cy+'" r="4" fill="'+(i<s.stage?'#14130F':'none')+'" stroke="#14130F" stroke-width="1"/>';
+  o+='<line x1="'+LW+'" x2="'+(W-20)+'" y1="'+cy+'" y2="'+cy+'" stroke="#E4E1D4" stroke-dasharray="2 4"/>';
+  if(s.blocker&&D.dn(s.blocker.since)!=null){const a=x(D.dn(s.blocker.since)),b=x(today);o+='<rect x="'+a+'" y="'+(cy-6)+'" width="'+Math.max(b-a,2)+'" height="12" rx="2" fill="#D93A2B"/><text x="'+(a+6)+'" y="'+(cy+4)+'" style="fill:#fff;font-weight:700;font-size:11.5px">'+s.blockedDays+' days</text>'}
+  const t=D.dn(s.target);if(s.live){const lx=x(s.live!=='yes'&&D.dn(s.live)!=null?D.dn(s.live):(t!=null?t:today));o+='<circle cx="'+lx+'" cy="'+cy+'" r="6" fill="#1F8A5B"/>'}
+  else if(t!=null){const dx=x(t),col=s.status==='late'?'#E08A00':'#14130F';o+='<path d="M'+dx+' '+(cy-7)+' l7 7 l-7 7 l-7 -7z" fill="'+col+'"/>';if(s.status==='late'){o+='<rect x="'+dx+'" y="'+(cy-1.5)+'" width="'+Math.max(x(today)-dx,0)+'" height="3" fill="#E08A00"/><text class="m" x="'+(dx-10)+'" y="'+(cy+4)+'" text-anchor="end">'+s.over+' days late</text>'}}
+  o+='</g>'});
+ o+='<line x1="'+x(today)+'" x2="'+x(today)+'" y1="20" y2="'+H+'" stroke="#14130F" stroke-width="2"/><rect x="'+(x(today)-24)+'" y="0" width="48" height="18" rx="3" fill="#FFC62B" stroke="#14130F"/><text x="'+x(today)+'" y="13" text-anchor="middle" style="font-weight:700;font-size:11px">TODAY</text></svg>';
+ $('rw').innerHTML=o;document.querySelectorAll('.row').forEach(g=>{const f=()=>{sel=g.dataset.id;runwayOnly();det()};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}})}
+function runwayOnly(){runway()}
+function det(){const s=A.stores.find(x=>x.id===sel),el=$('det');if(!s){el.innerHTML='';return}
+ el.innerHTML='<h2>'+esc(s.id)+' · '+esc(s.brand)+'</h2><p class="s">'+esc(s.name)+'</p><div><span class="k">Progress</span> <b>'+s.stage+' of 6 steps</b>'+(s.stage<6?', next: '+esc(D.STAGES[s.stage]):'')+'</div><div><span class="k">Target go-live</span> <b>'+(s.target?esc(fmt(s.target)):'not set')+'</b>'+(s.over?' <span style="color:#B96A00">('+s.over+' days late)</span>':'')+'</div><div><span class="k">Monthly revenue</span> <b>'+D.money(s.mrr)+'</b>'+(s.live?' (live)':' waiting')+'</div>'+(s.blocker?'<div><span class="k">Blocker</span> <b>'+esc(s.blocker.text)+'</b>'+(s.blockedDays!=null?' for '+s.blockedDays+' days':'')+'</div>':'')+(s.status==='late'?'<div style="margin-top:6px">Past its target with no blocker recorded. Ask the customer what changed.</div>':'')}
+function bls(){const order=planOrder||A.groups.map(g=>g.id),by={};A.groups.forEach(g=>by[g.id]=g);
+ $('bls').innerHTML=A.groups.length?order.map(id=>by[id]).filter(Boolean).map((g,i)=>'<div class="bl"><h3>'+esc(g.brand)+': '+esc(g.text)+(g.escalate?'<span class="tag">Open '+g.oldest+' days</span>':'')+'</h3><div class="meta">'+g.stores.length+' stores · '+D.money(g.waiting)+' a month waiting · '+esc(g.owner)+'</div><div><b>'+esc(g.fix)+'</b></div>'+(planReason[g.id]?'<div class="why">'+esc(planReason[g.id])+'</div>':'')+'<div class="ask">'+esc(g.ask)+'</div><button class="btn cp" data-t="'+esc('Hi, about '+g.stores.length+' '+g.brand+' stores ('+g.stores.join(', ')+'). '+g.ask)+'">Copy message</button></div>').join(''):'<p class="s">No blocked stores.</p>';
+ document.querySelectorAll('.cp').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.t)}catch(e){};b.textContent='Copied'})}
+function paint(){const c=A.counts;
+ $('nums').innerHTML='<div><b>'+D.money(A.waiting)+'</b><span>a month waiting on go-live</span></div><div><b class="r">'+D.money(A.blockedWaiting)+'</b><span>stuck behind '+A.groups.length+' blockers</span></div><div><b>'+c.live+' of '+A.total+'</b><span>stores live</span></div>';
+ $('rsub').textContent='As of '+fmt(A.today)+'. Each row is a store: dots show steps done, the diamond is its target go-live date.';
+ runway();bls();det()}
+async function setApi(u){api=(u||'').replace(/\/+$/,'');$('apiurl').value=api;const a=$('amode');if(!api){a.textContent='Rule-based in your browser. Connect a backend and an AI agent ranks the blockers.';$('code').style.display='none';return}
+ try{const j=await(await fetch(api+'/api/agent')).json();$('code').style.display=j.needsCode?'':'none';a.textContent=j.enabled?'AI agent on ('+j.provider+', '+j.model+'). It reads the rollout and sizes options.':'Backend connected, but no model key is set there. You get the rule-based ranking.'}catch(e){a.textContent='Could not reach that backend. Check the address.'}}
+$('conbtn').onclick=()=>{const u=$('apiurl').value.trim();try{localStorage.setItem('mr_api',u)}catch(e){}setApi(u)};
+function planPaint(P){let h='';if(P.answer)h+='<div><b>Answer:</b> '+esc(P.answer)+'</div>';if(P.summary)h+='<div style="margin-top:6px">'+esc(P.summary)+'</div>';
+ h+='<ol>'+P.items.map(i=>'<li><b>'+esc(i.brand)+'</b>: '+esc(i.fix.toLowerCase())+'. '+i.stores+' stores, '+D.money(i.waiting)+' a month'+(i.escalate?', open '+i.oldest+' days':'')+'.'+(i.reason?' '+esc(i.reason):'')+'</li>').join('')+'</ol><div>Clearing all of these unlocks <b>'+D.money(P.unlocked)+'</b> a month across '+P.stores+' stores.</div>';
+ const el=$('planout');el.innerHTML=h;el.style.display='block';planOrder=P.items.map(i=>i.group);planReason={};P.items.forEach(i=>planReason[i.group]=i.reason);bls()}
+function stores(){return data.stores.map(s=>({id:s.id,brand:s.brand,name:s.name,mrr:s.mrr,stage:s.stage,target:s.target,blocker:s.blocker}))}
+$('plan').onclick=async()=>{const msg=$('amsg');msg.style.display='none';$('steps').innerHTML='';$('planout').style.display='none';
+ if(!api){planPaint(AGENT.basePlan({stores:data.stores,today:data.today,rules:A}));msg.textContent='This is the rule-based ranking. Connect an agent backend to have an AI agent check it.';msg.style.display='block';return}
+ $('plan').disabled=true;$('plan').textContent='Reading the rollout…';
+ try{const r=await fetch(api+'/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({stores:stores(),today:data.today,question:$('q').value,code:$('code').value})}),j=await r.json();
+  if(!r.ok){msg.textContent=r.status===401?'Wrong or missing access code.':(j.error||'The backend refused the request.');msg.style.display='block'}
+  else{$('steps').innerHTML=(j.trace||[]).map(s=>'<li>'+esc(s.note)+'</li>').join('');planPaint(j.plan);if(j.error){msg.textContent=j.error+' Showing the rule-based ranking.';msg.style.display='block'}}
+ }catch(e){msg.textContent='Could not reach the backend.';msg.style.display='block'}
+ $('plan').disabled=false;$('plan').textContent='Rank the blockers'};
+$('load').onclick=()=>{const u=D.parseStores($('csv').value);if(u.error){$('upmsg').textContent=u.error;return}load({today:D.TODAY,stores:u.stores});$('upmsg').textContent='Loaded '+u.stores.length+' stores'+(u.skipped?', skipped '+u.skipped:'')+'. Dates are compared with '+fmt(D.TODAY)+'.'};
+$('reset').onclick=()=>{load(D.makeSample());$('upmsg').textContent=''};
+(function init(){let u=(window.APP_CONFIG&&window.APP_CONFIG.apiBase)||'';try{const q=new URLSearchParams(location.search).get('api');if(q){u=q;localStorage.setItem('mr_api',q)}else if(!u)u=localStorage.getItem('mr_api')||''}catch(e){}setApi(u);load(D.makeSample())})();
+</script></body></html>
