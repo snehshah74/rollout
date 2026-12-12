@@ -1,0 +1,70 @@
+Brand,Store #,Store Name,State,POS,POS Last Sync,Cameras,Camera Last Seen,Audio,Mics,Audio Last Seen,Install Date,Go-live Target,Status,Staff Disclosure,Signage Posted,Monthly Fee
+Juniper Grill,J101,Juniper Grill #101,CA,Toast,,,,Yes,,,2026-12-28,2027-01-19,Contract signed,No,No,1050
+Juniper Grill,J102,Juniper Grill #102,CA,Toast,2026-12-08 11:00,2,2026-12-08 10:00,Yes,2,2026-12-08 08:00,2026-09-15,2026-10-27,Live,Yes,Yes,1050
+Juniper Grill,J103,Juniper Grill #103,CA,Toast,,,,Yes,,,2026-12-23,2027-01-31,Contract signed,No,No,950
+Juniper Grill,J104,Juniper Grill #104,TX,Square,2026-12-08 13:00,3,2026-12-08 13:00,Yes,1,2026-12-08 12:00,2026-11-28,2026-12-02,Installed,Yes,No,950
+Juniper Grill,J105,Juniper Grill #105,TX,Toast,2026-12-08 06:00,6,2026-12-08 12:00,Yes,0,,2026-12-01,2026-12-03,Installed,Yes,Yes,1050
+Juniper Grill,J106,Juniper Grill #106,CA,Toast,2026-12-08 07:00,3,2026-12-08 05:00,No,,,2026-09-28,2026-10-09,Live,Yes,n/a,1050
+Juniper Grill,J107,Juniper Grill #107,CA,Toast,2026-12-08 09:00,4,2026-12-08 13:00,Yes,1,2026-12-08 09:00,2026-10-15,2026-10-11,Live,Yes,Yes,1100
+Juniper Grill,J108,Juniper Grill #108,TX,Square,2026-12-08 10:00,2,2026-12-08 12:00,Yes,2,2026-12-08 08:00,2026-11-25,2026-12-08,Installed,Yes,Yes,950
+Juniper Grill,J109,Juniper Grill #109,TX,Toast,2026-12-08 12:00,6,2026-12-08 11:00,Yes,1,2026-12-08 08:00,2026-12-05,2026-12-13,Installed,Yes,Yes,1100
+Juniper Grill,J110,Juniper Grill #110,TX,Square,2026-12-08 12:00,5,2026-12-08 12:00,Yes,2,2026-12-08 11:00,2026-10-02,2026-10-08,Live,Yes,Yes,1000
+Juniper Grill,J111,Juniper Grill #111,OR,Square,2026-11-28 14:00,2,2026-12-08 13:00,No,,,2026-11-12,2026-12-11,Installed,Yes,n/a,1050
+Juniper Grill,J112,Juniper Grill #112,WA,Square,2026-12-08 11:00,5,2026-12-08 13:00,Yes,1,2026-12-08 12:00,2026-12-02,2026-12-08,Installed,Yes,Yes,1000
+Juniper Grill,J113,Juniper Grill #113,WA,Square,2026-12-08 06:00,6,2026-12-08 06:00,Yes,2,2026-12-08 10:00,2026-10-01,2026-11-16,Live,Yes,Yes,1000
+Juniper Grill,J114,Juniper Grill #114,TX,Toast,2026-12-08 06:00,2,2026-12-08 11:00,Yes,2,2026-12-08 09:00,2026-11-08,2026-11-18,Live,Yes,Yes,1000
+Juniper Grill,J115,Juniper Grill #115,WA,Toast,2026-12-08 06:00,5,2026-12-08 08:00,Yes,1,2026-12-08 09:00,2026-08-24,2026-10-11,Live,Yes,Yes,950
+Juniper Grill,J116,Juniper Grill #116,CA,Square,2026-12-08 09:00,5,2026-12-08 12:00,No,,,2026-10-19,2026-10-23,Live,Yes,n/a,1050
+Juniper Grill,J117,Juniper Grill #117,CA,Square,2026-12-08 10:00,6,2026-12-08 11:00,Yes,1,2026-12-08 08:00,2026-12-01,2026-12-12,Installed,Yes,Yes,900
+Juniper Grill,J118,Juniper Grill #118,OR,Toast,2026-12-08 09:00,6,2026-12-08 09:00,Yes,1,2026-12-08 12:00,2026-09-03,2026-11-15,Live,Yes,Yes,950
+Juniper Grill,J119,Juniper Grill #119,CA,Toast,2026-12-08 06:00,0,,No,,,2026-11-18,2026-12-05,Installed,Yes,n/a,950
+Juniper Grill,J120,Juniper Grill #120,OR,Square,2026-12-08 09:00,6,2026-12-08 09:00,Yes,2,2026-12-08 12:00,2026-11-27,2026-12-09,Installed,Yes,No,1100
+Juniper Grill,J121,Juniper Grill #121,WA,Square,2026-12-08 09:00,4,2026-12-08 11:00,Yes,1,2026-12-08 11:00,2026-10-07,2026-09-21,Live,Yes,Yes,950
+Juniper Grill,J122,Juniper Grill #122,OR,Toast,2026-12-08 13:00,2,2026-12-08 10:00,Yes,2,2026-12-08 06:00,2026-08-25,2026-11-11,Live,Yes,Yes,1050
+Juniper Grill,J123,Juniper Grill #123,CA,Toast,2026-12-08 12:00,2,2026-12-08 13:00,No,,,2026-08-23,2026-10-02,Live,Yes,n/a,1000
+Juniper Grill,J124,Juniper Grill #124,CA,Toast,2026-12-08 11:00,3,2026-12-08 05:00,Yes,1,2026-12-08 06:00,2026-09-28,2026-10-26,Live,Yes,Yes,1000
+Juniper Grill,J125,Juniper Grill #125,WA,Square,2026-12-08 10:00,4,2026-12-08 13:00,Yes,1,2026-12-08 11:00,2026-11-11,2026-11-25,Installed,Yes,No,900
+Juniper Grill,J126,Juniper Grill #126,WA,Square,2026-11-29 14:00,5,2026-12-08 05:00,Yes,2,2026-12-08 10:00,2026-11-30,2026-11-29,Installed,Yes,Yes,1050
+Juniper Grill,J127,Juniper Grill #127,CA,Square,,,,Yes,,,,2027-01-20,Contract signed,No,No,950
+Juniper Grill,J128,Juniper Grill #128,WA,Square,2026-11-25 14:00,4,2026-12-08 09:00,Yes,1,2026-12-08 08:00,2026-11-23,2026-12-11,Installed,Yes,Yes,1050
+Lantern Noodle Bar,L101,Lantern Noodle Bar #101,IL,Toast,2026-12-08 07:00,5,2026-12-08 09:00,Yes,1,2026-12-08 09:00,2026-08-25,2026-10-14,Live,Yes,Yes,800
+Lantern Noodle Bar,L102,Lantern Noodle Bar #102,IL,Clover,2026-12-08 08:00,6,2026-12-08 13:00,No,,,2026-08-31,2026-10-24,Live,Yes,n/a,850
+Lantern Noodle Bar,L103,Lantern Noodle Bar #103,IL,Aloha,,,,No,,,,2027-01-10,Contract signed,No,No,800
+Lantern Noodle Bar,L104,Lantern Noodle Bar #104,WA,Clover,2026-12-08 09:00,6,2026-12-08 11:00,No,,,2026-11-30,2026-12-06,Installed,Yes,n/a,750
+Lantern Noodle Bar,L105,Lantern Noodle Bar #105,FL,Clover,2026-11-28 14:00,5,2026-12-08 12:00,Yes,1,2026-12-08 12:00,2026-11-27,2026-11-24,Installed,Yes,Yes,900
+Lantern Noodle Bar,L106,Lantern Noodle Bar #106,FL,Aloha,2026-12-08 12:00,3,2026-12-08 13:00,Yes,1,2026-12-08 13:00,2026-09-06,2026-09-22,Live,Yes,Yes,950
+Lantern Noodle Bar,L107,Lantern Noodle Bar #107,FL,Toast,2026-12-08 06:00,5,2026-12-08 13:00,Yes,2,2026-12-08 12:00,2026-12-02,2026-12-10,Installed,Yes,Yes,850
+Lantern Noodle Bar,L108,Lantern Noodle Bar #108,WA,Aloha,2026-12-08 13:00,6,2026-11-28 14:00,No,,,2026-10-09,2026-09-21,Live,Yes,n/a,750
+Lantern Noodle Bar,L109,Lantern Noodle Bar #109,WA,Toast,2026-12-08 07:00,0,,Yes,1,2026-12-08 08:00,2026-11-12,2026-12-10,Installed,Yes,Yes,850
+Lantern Noodle Bar,L110,Lantern Noodle Bar #110,CO,Toast,2026-12-08 11:00,5,2026-12-02 14:00,Yes,1,2026-12-08 05:00,2026-10-03,2026-10-08,Live,Yes,Yes,950
+Lantern Noodle Bar,L111,Lantern Noodle Bar #111,WA,Clover,,,,No,,,,2027-01-07,Contract signed,No,No,950
+Lantern Noodle Bar,L112,Lantern Noodle Bar #112,CO,Toast,2026-11-23 14:00,5,2026-12-08 05:00,Yes,1,2026-12-08 12:00,2026-12-01,2026-12-12,Installed,Yes,Yes,800
+Lantern Noodle Bar,L113,Lantern Noodle Bar #113,FL,Toast,,,,No,,,2026-12-15,2027-02-10,Contract signed,No,No,900
+Lantern Noodle Bar,L114,Lantern Noodle Bar #114,WA,Toast,2026-12-08 07:00,6,2026-12-08 09:00,Yes,2,2026-12-08 12:00,2026-10-22,2026-10-01,Live,Yes,Yes,800
+Lantern Noodle Bar,L115,Lantern Noodle Bar #115,FL,Clover,2026-12-08 10:00,4,2026-12-08 09:00,Yes,1,2026-12-08 13:00,2026-12-04,2026-12-08,Installed,Yes,Yes,800
+Lantern Noodle Bar,L116,Lantern Noodle Bar #116,FL,Toast,2026-12-08 11:00,2,2026-12-08 10:00,Yes,2,2026-12-08 05:00,2026-10-22,2026-10-25,Live,Yes,Yes,950
+Lantern Noodle Bar,L117,Lantern Noodle Bar #117,IL,Toast,2026-12-08 13:00,3,2026-12-08 12:00,Yes,1,2026-12-08 09:00,2026-11-28,2026-12-14,Installed,Yes,Yes,900
+Lantern Noodle Bar,L118,Lantern Noodle Bar #118,WA,Aloha,2026-12-08 12:00,6,2026-12-08 11:00,Yes,1,2026-12-08 05:00,2026-12-04,2026-12-14,Installed,Yes,Yes,900
+Lantern Noodle Bar,L119,Lantern Noodle Bar #119,IL,Aloha,2026-12-08 07:00,3,2026-12-08 06:00,Yes,1,2026-12-08 08:00,2026-08-21,2026-11-03,Live,Yes,Yes,950
+Lantern Noodle Bar,L120,Lantern Noodle Bar #120,IL,Clover,,,,Yes,,,,2026-11-11,Contract signed,No,No,800
+Lantern Noodle Bar,L121,Lantern Noodle Bar #121,IL,Clover,2026-11-25 14:00,3,2026-12-08 08:00,Yes,1,2026-12-08 06:00,2026-11-27,2026-12-09,Installed,Yes,Yes,800
+Lantern Noodle Bar,L122,Lantern Noodle Bar #122,IL,Aloha,,,,No,,,,2027-02-07,Contract signed,No,No,800
+Paper Moon Beauty,P101,Paper Moon Beauty #101,NV,Lightspeed,2026-12-08 13:00,5,2026-12-08 08:00,Yes,2,2026-12-08 09:00,2026-10-15,2026-10-15,Live,Yes,Yes,750
+Paper Moon Beauty,P102,Paper Moon Beauty #102,UT,Shopify POS,2026-12-08 10:00,4,2026-12-08 06:00,No,,,2026-08-21,2026-10-06,Live,Yes,n/a,650
+Paper Moon Beauty,P103,Paper Moon Beauty #103,AZ,Lightspeed,2026-12-08 13:00,6,2026-12-08 08:00,No,,,2026-08-29,2026-10-12,Live,Yes,n/a,700
+Paper Moon Beauty,P104,Paper Moon Beauty #104,NV,Lightspeed,2026-12-08 12:00,2,2026-12-08 06:00,Yes,2,2026-12-08 05:00,2026-10-17,2026-11-13,Live,Yes,Yes,800
+Paper Moon Beauty,P105,Paper Moon Beauty #105,NV,Lightspeed,2026-12-08 06:00,4,2026-12-08 13:00,No,,,2026-10-19,2026-11-15,Live,Yes,n/a,600
+Paper Moon Beauty,P106,Paper Moon Beauty #106,WA,Shopify POS,,,,Yes,,,2026-12-27,2027-01-08,Contract signed,No,No,750
+Paper Moon Beauty,P107,Paper Moon Beauty #107,UT,Lightspeed,2026-12-08 06:00,2,2026-12-08 13:00,No,,,2026-09-22,2026-11-18,Live,Yes,n/a,750
+Paper Moon Beauty,P108,Paper Moon Beauty #108,UT,Lightspeed,2026-12-08 13:00,5,2026-12-08 13:00,Yes,2,2026-12-08 05:00,2026-10-06,2026-09-26,Live,Yes,Yes,700
+Paper Moon Beauty,P109,Paper Moon Beauty #109,UT,Shopify POS,2026-12-08 12:00,3,2026-12-08 13:00,Yes,2,2026-12-08 08:00,2026-10-11,2026-11-06,Live,Yes,Yes,750
+Paper Moon Beauty,P110,Paper Moon Beauty #110,TX,Lightspeed,2026-12-08 09:00,2,2026-12-08 06:00,No,,,2026-10-24,2026-10-05,Live,Yes,n/a,750
+Paper Moon Beauty,P111,Paper Moon Beauty #111,AZ,Lightspeed,2026-12-08 06:00,0,,No,,,2026-11-28,2026-12-04,Installed,Yes,n/a,750
+Paper Moon Beauty,P112,Paper Moon Beauty #112,UT,Lightspeed,,,,No,,,2026-12-23,2027-01-02,Contract signed,No,No,750
+Paper Moon Beauty,P113,Paper Moon Beauty #113,WA,Shopify POS,2026-12-08 05:00,0,,No,,,2026-11-28,2026-11-28,Installed,Yes,n/a,800
+Paper Moon Beauty,P114,Paper Moon Beauty #114,WA,Lightspeed,,,,No,,,,2026-11-22,Contract signed,No,No,650
+Paper Moon Beauty,P115,Paper Moon Beauty #115,NV,Lightspeed,2026-12-08 06:00,6,2026-12-08 08:00,No,,,2026-10-25,2026-10-28,Live,Yes,n/a,650
+Paper Moon Beauty,P116,Paper Moon Beauty #116,UT,Lightspeed,2026-12-08 09:00,4,2026-12-08 08:00,No,,,2026-11-21,2026-12-09,Installed,Yes,n/a,700
+Paper Moon Beauty,P117,Paper Moon Beauty #117,TX,Lightspeed,2026-12-08 05:00,2,2026-12-08 11:00,Yes,1,2026-12-08 05:00,2026-10-19,2026-11-07,Live,Yes,Yes,750
+Paper Moon Beauty,P118,Paper Moon Beauty #118,TX,Lightspeed,,,,No,,,2026-12-26,2027-01-01,Contract signed,No,No,700
+Juniper Grill,J103,Juniper Grill #103,CA,Toast,,,,Yes,,,2026-12-23,2027-01-31,Contract signed,No,No,950

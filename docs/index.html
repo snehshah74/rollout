@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rollout board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Schibsted+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F1F2F4;--card:#fff;--ink:#12161C;--ink2:#4A5360;--ink3:#7B8594;--rule:#DFE3E8;--rule2:#ECEFF2;
+--live:#178A5B;--down:#D98E04;--ready:#2F5BFF;--blocked:#D9482B;--wait:#B5BCC6;
+--live-t:#E3F4EC;--down-t:#FBF0D8;--ready-t:#E5EBFF;--blocked-t:#FBE6E0;--wait-t:#ECEFF2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 "Hanken Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.logo{font-weight:700;font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.logo i{display:grid;grid-template-columns:repeat(3,7px);gap:2px}.logo i b{width:7px;height:7px;border-radius:2px;background:var(--live)}.logo i b:nth-child(2){background:var(--ready)}.logo i b:nth-child(3){background:var(--wait)}.logo i b:nth-child(5){background:var(--blocked)}.logo i b:nth-child(7){background:var(--down)}
+.tag{font-size:13px;color:var(--ink3)}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;font-weight:500}
+.btn:hover{border-color:#c5cbd3}.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}.btn.primary:hover{background:#262d38}
+:focus-visible{outline:2px solid var(--ready);outline-offset:2px}
+/* start */
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;padding:34px 0 56px}
+h1{font-size:46px;line-height:1.06;letter-spacing:-.025em;margin:0 0 16px;font-weight:700;max-width:13em}
+.lede{font-size:18px;color:var(--ink2);margin:0 0 28px;max-width:30em}
+.drop{background:var(--card);border:1.5px dashed #BBC3CE;border-radius:18px;padding:26px;max-width:520px}
+.drop.over{border-color:var(--ready);background:#F6F8FF}
+.drop h3{margin:0 0 4px;font-size:16px}.drop p{margin:0 0 16px;color:var(--ink2);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.samples{margin-top:14px;font-size:13px;color:var(--ink3)}.samples button{background:none;border:0;color:var(--ready);padding:0;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+textarea.paste{width:100%;min-height:70px;margin-top:12px;border:1px solid var(--rule);border-radius:10px;padding:10px;font:13px/1.4 "IBM Plex Mono",monospace;display:none;resize:vertical}
+.err{display:none;margin-top:12px;background:var(--blocked-t);color:#7A2412;border-radius:10px;padding:10px 12px;font-size:14px}
+.pv{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 1px 0 var(--rule),0 24px 48px -28px rgba(18,22,28,.28)}
+.pv .cap{display:flex;justify-content:space-between;font-size:13px;color:var(--ink3);margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
+.t{height:42px;border-radius:8px;border:0;color:#fff;font:500 11px/1 "IBM Plex Mono",monospace;display:flex;align-items:flex-end;padding:0 0 5px 6px;text-align:left}
+.t.live{background:var(--live)}.t.live_down{background:var(--down)}.t.ready{background:var(--ready)}.t.blocked{background:var(--blocked)}.t.waiting{background:var(--wait);color:#3b4350}
+.t.dim{opacity:.18}.t.sel{outline:3px solid var(--ink);outline-offset:2px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:14px}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+/* results */
+#res{display:none;padding-bottom:70px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:6px 0 20px;flex-wrap:wrap}
+.top h2{font-size:34px;letter-spacing:-.02em;line-height:1.1;margin:0}.top .sub{color:var(--ink2);margin-top:6px;font-size:15px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--wait-t);gap:2px}
+.bar i{display:block;min-width:2px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0 26px}
+.tile{background:var(--card);border-radius:16px;padding:18px 20px}
+.tile .k{font-size:13px;color:var(--ink2)}.tile .v{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:4px 0 2px}.tile .n{font-size:13px;color:var(--ink3)}
+.tile.dark{background:var(--ink);color:#fff}.tile.dark .k,.tile.dark .n{color:#AEB6C2}
+.layout{display:grid;grid-template-columns:1fr 360px;gap:22px;align-items:start}
+.card{background:var(--card);border-radius:18px;padding:22px;margin-bottom:18px}
+.card h3{margin:0 0 4px;font-size:18px;letter-spacing:-.01em}.card .sub{color:var(--ink2);font-size:14px;margin:0 0 16px}
+.brand{padding:16px 0;border-top:1px solid var(--rule2)}.brand:first-of-type{border-top:0;padding-top:4px}
+.bh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:12px}
+.bh b{font-size:16px}.bh span{font-size:13px;color:var(--ink2)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--ink2)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.side{position:sticky;top:16px}
+.empty{color:var(--ink3);font-size:14px;padding:6px 0}
+.st{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+.st.live{background:var(--live-t);color:#0d5e3d}.st.live_down{background:var(--down-t);color:#7a5200}.st.ready{background:var(--ready-t);color:#1b3fc4}.st.blocked{background:var(--blocked-t);color:#8a2813}.st.waiting{background:var(--wait-t);color:#3b4350}
+.chk{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--rule2);font-size:14px}.chk:first-of-type{border-top:0}
+.chk .ic{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;margin-top:2px}
+.ic.ok{background:var(--live)}.ic.bad{background:var(--blocked)}.ic.off,.ic.wait{background:var(--wait)}
+.chk .l{font-weight:600;min-width:64px}.chk .d{color:var(--ink2)}
+.iss{background:var(--blocked-t);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14px}.iss.warning{background:var(--down-t)}.iss b{display:block}.iss span{color:var(--ink2);display:block;margin-top:2px}
+.grp{padding:14px 0;border-top:1px solid var(--rule2)}.grp:first-of-type{border-top:0;padding-top:2px}
+.grp .gh{display:flex;gap:12px;align-items:baseline}.grp .c{flex:none;min-width:30px;text-align:center;border-radius:8px;padding:2px 8px;font-weight:700;font-size:14px;background:var(--blocked-t);color:#8a2813}.grp .c.w{background:var(--down-t);color:#7a5200}
+.grp .ft{font-weight:600}.grp .fx{color:var(--ink2);font-size:14px;margin:3px 0 8px 42px}
+.chips{margin-left:42px;display:flex;gap:6px;flex-wrap:wrap}.chips button{border:1px solid var(--rule);background:#fff;border-radius:6px;padding:2px 7px;font:12px "IBM Plex Mono",monospace;color:var(--ink2)}.chips button:hover{border-color:var(--ink)}
+.close{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--rule2);font-size:14px;cursor:pointer}.close:first-of-type{border-top:0}.close small{color:var(--ink2);display:block}
+select{font:inherit;border:1px solid var(--rule);border-radius:10px;padding:8px 10px;background:#fff}
+textarea.msg{width:100%;min-height:300px;border:1px solid var(--rule);border-radius:12px;padding:14px;font:14px/1.55 "Hanken Grotesk",sans-serif;margin:12px 0;resize:vertical;background:#FAFBFC}
+
+.agent{background:var(--card);border-radius:18px;padding:22px;margin-bottom:22px;border:1px solid var(--rule)}
+.agent h3{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}.agent .sub{color:var(--ink2);font-size:14px;margin:0 0 14px}
+.ask{display:flex;gap:10px;flex-wrap:wrap}.ask input{flex:1;min-width:220px;font:inherit;border:1px solid var(--rule);border-radius:10px;padding:10px 12px}
+.ask input.code{flex:none;min-width:0;width:150px}
+.mode{font-size:12px;color:var(--ink3);margin-top:8px}
+.steps{margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink2)}.steps li{padding:5px 0 5px 22px;position:relative}.steps li:before{content:"";position:absolute;left:3px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--ready)}
+.plan{margin-top:18px;border-top:1px solid var(--rule2);padding-top:18px}
+.plan .hl{font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.35;margin:0 0 6px}.plan .ans{background:var(--ready-t);border-radius:12px;padding:12px 14px;margin:10px 0}
+.act{display:grid;grid-template-columns:34px 1fr auto;gap:12px;padding:14px 0;border-top:1px solid var(--rule2)}
+.act .n{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.act b{display:block}.act .why{color:var(--ink2);font-size:14px;margin:2px 0 8px}.act .own{font-size:12px;color:var(--ink3);margin-bottom:6px}
+.act .fee{font-weight:700;text-align:right;white-space:nowrap}.act .fee small{display:block;font-weight:400;color:var(--ink3);font-size:12px}
+.act .chips{margin-left:0}
+.em{border:1px solid var(--rule);border-radius:12px;margin-top:10px}.em summary{padding:12px 14px;cursor:pointer;font-weight:600}.em div{padding:0 14px 14px}.em textarea{width:100%;min-height:220px;border:1px solid var(--rule);border-radius:10px;padding:12px;font:14px/1.55 "Hanken Grotesk",sans-serif;background:#FAFBFC;margin:6px 0 8px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--rule);border-top-color:var(--ready);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:8px}@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:560px){.act{grid-template-columns:30px 1fr}.act .fee{grid-column:2;text-align:left}}
+@media(max-width:980px){.hero{grid-template-columns:1fr;gap:34px}h1{font-size:36px}.tiles{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}.side{position:static}}
+@media(max-width:560px){.tag{display:none}.wrap{padding:0 18px}.tiles{grid-template-columns:1fr}h1{font-size:32px}.top h2{font-size:28px}}
+@media(prefers-reduced-motion:no-preference){.pv .t{animation:pop .5s both}@keyframes pop{from{transform:scale(.7);opacity:0}}}
+
+/* design pass: quiet chrome, serif numerals, the store grid is the one rich moment */
+:root{--bg:#F8F9F7;--ink:#10181C;--ink2:#55626A;--ink3:#8794A0;--rule:rgba(16,24,28,.14);--rule2:rgba(16,24,28,.08);--live:#2B7A74;--down:#DDA43A;--ready:#3B64D8;--blocked:#C8401F;--wait:#D3D8DB;--live-t:#E7F2EF;--down-t:#FBF1DA;--ready-t:#E8EDFB;--blocked-t:#FBEEE9;--wait-t:#ECEFF0;--serif:"Newsreader",Georgia,serif}
+body{font-family:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;background:var(--bg)}
+.wrap{max-width:1120px;padding:0 32px}
+header{padding:24px 0 18px}.logo{font-family:var(--serif);font-size:22px;font-weight:600}.logo i{display:none}
+.tag{font-size:14px}
+.btn{border-radius:8px;height:44px;padding:0 20px;border:1px solid var(--ink);background:transparent}.btn:hover{background:var(--rule2)}.btn.primary{background:var(--ink);color:#fff}
+.hero{grid-template-columns:1fr;gap:36px;padding:28px 0 40px}
+h1{font-family:var(--serif);font-weight:500;font-size:64px;line-height:1.02;letter-spacing:-.03em;max-width:13em;margin:0 0 20px}
+.lede{font-size:19px}
+.drop{background:transparent;border:1px dashed var(--rule);border-radius:8px;max-width:560px;padding:20px 22px}
+.drop h3{font-size:15px}
+.pv{background:transparent;box-shadow:none;border-radius:0;border-top:1px solid var(--rule);padding:24px 0 0}
+.grid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:5px}
+.t{height:62px;border-radius:4px;font-size:11px;padding:0 0 6px 7px}
+.legend{font-size:14px}
+.top h2{font-family:var(--serif);font-weight:500;font-size:48px;letter-spacing:-.025em;line-height:1.05}
+.bar{height:12px;border-radius:2px;gap:2px}.bar i{border-radius:1px}
+.tiles{gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:22px 0 44px}
+.tile{background:transparent;border-radius:0;padding:18px 24px 18px 0;margin-right:24px;border-right:1px solid var(--rule)}.tile:last-child{border-right:0;margin-right:0}
+.tile .v{font-family:var(--serif);font-weight:500;font-size:46px;letter-spacing:-.02em}
+.tile.dark{background:transparent;color:var(--ink)}.tile.dark .k,.tile.dark .n{color:var(--ink2)}.tile.dark .v{color:var(--blocked)}
+.card{background:transparent;border-radius:0;padding:26px 0 8px;margin:0 0 40px;border-top:1px solid var(--rule)}
+.card h3,.agent h3{font-family:var(--serif);font-size:28px;font-weight:500;letter-spacing:-.015em}
+.agent{background:transparent;border:0;border-top:1px solid var(--rule);border-radius:0;padding:26px 0 8px;margin-bottom:40px}
+.ask input{border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:transparent;padding:10px 2px}.ask input:focus-visible{outline:0;border-bottom-width:3px}
+.plan .hl{font-family:var(--serif);font-size:24px;font-weight:500}.plan .ans{background:transparent;border-left:3px solid var(--live);border-radius:0;padding:4px 0 4px 14px}
+.act .n{background:transparent;color:var(--ink);border:1px solid var(--ink);font-family:var(--serif);font-size:15px}
+.act .fee{font-family:var(--serif);font-size:22px;font-weight:500}
+.chip{background:transparent}.chip.on{background:var(--ink)}
+.layout{gap:48px;grid-template-columns:1fr 340px}
+.iss{border-radius:4px}.em{border-radius:6px}
+textarea.msg{background:transparent;border:0;border-left:3px solid var(--rule);border-radius:0;padding:4px 0 4px 18px}
+select{background:transparent;border-radius:8px}
+@media(max-width:980px){h1{font-size:42px}.top h2{font-size:34px}.layout{grid-template-columns:1fr}.tile{border-right:0;margin-right:0;border-bottom:1px solid var(--rule2)}.wrap{padding:0 20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo"><i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>Rollout board</div><div class="tag" id="mode">Runs in your browser. Files stay on your computer.</div></header>
+
+<section id="start" class="hero">
+ <div>
+  <h1>See which stores are live, and what is holding up the rest</h1>
+  <p class="lede">Upload a customer's store list. Get a status for every store, the exact thing blocking each one, the revenue waiting on go-live, and a note you can send the customer.</p>
+  <div class="drop" id="drop">
+   <h3>Upload a store list</h3><p>CSV, TSV or pipe-delimited. Column names do not need to match.</p>
+   <div class="row"><button class="btn primary" id="choose">Choose file</button><button class="btn" id="pasteBtn">Paste instead</button><input type="file" id="file" accept=".csv,.tsv,.txt,.psv,.dat,.xlsx,.pdf" hidden></div>
+   <textarea class="paste" id="paste" aria-label="Paste store list" placeholder="Paste rows here, including the header row"></textarea>
+   <div class="row" id="goRow" style="display:none;margin-top:10px"><button class="btn primary" id="go">Check pasted list</button></div>
+   <div class="row" id="livebox" style="display:none;margin-top:12px;align-items:center"><input id="lcode" type="password" placeholder="Access code" aria-label="Access code for live data" autocomplete="off" style="border:0;border-bottom:1.5px solid var(--ink);background:transparent;width:160px;font:inherit;padding:8px 2px"><button class="btn" id="live">Load live data</button><span class="samples" id="livenote" style="margin:0"></span></div>
+   <div class="samples">No file handy? <button id="sample">Try the sample: 68 stores, 3 brands</button></div>
+   <div class="err" id="err" role="alert"></div>
+  </div>
+ </div>
+ <div class="pv" aria-hidden="true">
+  <div class="cap"><span>Example: 3 brands, 68 stores</span><span class="mono">as of 2026-12-08</span></div>
+  <div class="grid" id="pvgrid"></div>
+  <div class="legend"><span style="--c:var(--live)">Live</span><span style="--c:var(--down)">Live, not reporting</span><span style="--c:var(--ready)">Ready to go live</span><span style="--c:var(--blocked)">Blocked</span><span style="--c:var(--wait)">Waiting on install</span></div>
+ </div>
+</section>
+
+<section id="res">
+ <div class="top"><div><h2 id="head"></h2><div class="sub" id="subhead"></div></div><div class="row"><button class="btn" id="again">Check another file</button></div></div>
+ <div class="bar" id="bar" role="img"></div>
+ <div class="tiles" id="tiles"></div>
+
+ <div class="agent" id="agent"><h3>Rollout agent</h3><p class="sub">Investigates the roster, works out what to do first and who owns it, and drafts the customer emails. Ask it something specific, or leave the box empty for this week's plan.</p>
+  <div class="ask"><input id="q" aria-label="Question for the agent" placeholder="For example: which Juniper Grill stores should we call first?"><input id="code" class="code" aria-label="Access code" placeholder="Access code" style="display:none"><button class="btn primary" id="plan">Plan this week</button></div>
+  <div class="mode" id="amode"></div><div class="ask" id="connect" style="display:none;margin-top:10px"><input id="apiurl" placeholder="https://your-deployment.workers.dev" aria-label="Agent backend address"><button class="btn" id="conbtn">Connect</button></div><ul class="steps" id="steps"></ul><div id="planout"></div></div>
+ <div class="layout">
+  <div>
+   <div class="card"><h3>Rollout by brand</h3><p class="sub">Select a status to focus the board.</p><div class="filters" id="filters"></div><div id="board"></div>
+    <div class="legend"><span style="--c:var(--live)">Live</span><span style="--c:var(--down)">Live, not reporting</span><span style="--c:var(--ready)">Ready to go live</span><span style="--c:var(--blocked)">Blocked</span><span style="--c:var(--wait)">Waiting on install</span></div></div>
+   <div class="card"><h3>What is holding up rollout</h3><p class="sub">Grouped by cause, most stores first.</p><div id="groups"></div></div>
+   <div class="card"><h3>Closest to live</h3><p class="sub">Stores that need one fix or none, highest revenue first.</p><div id="close"></div></div>
+  </div>
+  <div class="side">
+   <div class="card" id="detail"><h3>Store detail</h3><div class="empty">Select a store on the board.</div></div>
+   <div class="card"><h3>Note to the customer</h3><p class="sub">Edit before you send.</p><select id="brandSel" aria-label="Brand"></select><textarea class="msg" id="msg" aria-label="Note to the customer"></textarea><div class="row"><button class="btn primary" id="copy">Copy note</button><button class="btn" id="dl">Download report</button></div></div>
+  </div>
+ </div>
+</section>
+</div>
+<script src="config.js"></script>
+<script>
+const RosterKit=(function(){const module={exports:{}};'use strict';
+// Reads a store roster (CSV, TSV, pipe or semicolon) and works out, for every store,
+// whether it is live, ready to go live, blocked, or still waiting on install.
+// Column names are matched loosely so a customer's own export works without renaming.
+
+const SYN = {
+  brand: 'brand customer account chain company client banner concept',
+  store_id: 'storeid store storenumber storeno storenum locationid location site siteid unit storecode',
+  store_name: 'storename name locationname sitename',
+  state: 'state st stateprovince statecode',
+  pos: 'pos possystem posvendor posprovider posplatform',
+  pos_seen: 'possynced poslastseen poslastsync posfeed lastpos lastposdata posseen poslastdata poslastsyncat',
+  cameras: 'cameras cameracount cams numcameras camcount camerasregistered',
+  cam_seen: 'cameralastseen camlastseen camfeed videolastseen lastvideo videoseen cameraseen cameralastdata',
+  audio_on: 'audio audioenabled audioon audiorequired micsenabled',
+  mics: 'mics micrcount microphones miccount nummics',
+  audio_seen: 'audiolastseen miclastseen lastaudio audioseen audiofeed',
+  install_date: 'installdate installed installeddate hardwareinstalled hardwareinstalldate',
+  golive_target: 'golivetarget targetgolive plannedgolive targetdate golivedate plannedlaunch launchtarget',
+  status: 'status stage rolloutstatus golivestatus rollout phase',
+  disclosure: 'disclosuresigned staffdisclosure disclosure employeedisclosure staffnotice staffnoticesigned',
+  signage: 'signage signageposted consentsignage customersignage noticeposted',
+  fee: 'monthlyfee mrr fee monthlyrevenue monthlyprice',
+  arr: 'arr annualfee annualrevenue annualvalue',
+};
+const MAP = {}; Object.entries(SYN).forEach(([k, v]) => v.split(' ').forEach(w => (MAP[w] = k)));
+const norm = h => String(h).toLowerCase().replace(/[^a-z0-9]/g, '');
+
+// States where recording audio generally needs everyone's consent (or where the rule is disputed or partial).
+// Compiled from public legal summaries as a prompt to check, never as legal advice.
+const ALL_PARTY = ['CA', 'FL', 'IL', 'MD', 'MA', 'MT', 'NH', 'PA', 'WA'];
+const PARTIAL = ['CT', 'DE', 'MI', 'NV', 'OR'];
+const HOURS_STALE = 24;
+
+function detectDelim(lines) {
+  let best = ',', score = 0;
+  for (const d of [',', '\t', '|', ';']) {
+    const counts = lines.slice(0, 25).map(l => l.split(d).length).sort((a, b) => a - b);
+    const mode = counts[Math.floor(counts.length / 2)];
+    const same = counts.filter(c => c === mode).length / counts.length;
+    const sc = mode > 1 ? same * Math.min(mode, 30) : 0;
+    if (sc > score) { score = sc; best = d; }
+  }
+  return best;
+}
+function records(text, delim) {
+  const out = []; let f = [], cur = '', q = false, line = 1, start = 1;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else { if (ch === '\n') line++; cur += ch; } continue; }
+    if (ch === '"' && cur === '') { q = true; continue; }
+    if (ch === delim) { f.push(cur); cur = ''; continue; }
+    if (ch === '\r') continue;
+    if (ch === '\n') { f.push(cur); if (!(f.length === 1 && f[0].trim() === '')) out.push({ f, line: start }); f = []; cur = ''; line++; start = line; continue; }
+    cur += ch;
+  }
+  if (cur !== '' || f.length) { f.push(cur); if (!(f.length === 1 && f[0].trim() === '')) out.push({ f, line: start }); }
+  return out;
+}
+// Returns milliseconds since epoch (UTC) or null. Accepts YYYY-MM-DD[ T]HH:MM, MM/DD/YYYY, YYYYMMDD.
+function when(s) {
+  s = String(s || '').trim(); if (!s) return null; let m;
+  if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](\d{1,2}):(\d{2}))?/.exec(s))) return Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+  if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(s))) return Date.UTC(+m[3], +m[1] - 1, +m[2], +(m[4] || 0), +(m[5] || 0));
+  if ((m = /^(\d{4})(\d{2})(\d{2})$/.exec(s))) return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  return null;
+}
+const dayStr = ms => new Date(ms).toISOString().slice(0, 10);
+const yes = v => /^(y|yes|true|1|on|x|signed|posted|done|enabled)$/i.test(String(v || '').trim());
+const no = v => /^(n|no|false|0|off|none|na|n\/a)$/i.test(String(v || '').trim());
+const num = v => { const n = parseFloat(String(v || '').replace(/[$,\s]/g, '')); return isNaN(n) ? null : n; };
+const isLive = v => /^(live|active|launched|production|complete|completed|went live)$/i.test(String(v || '').trim());
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+
+function analyze(text, opts) {
+  const t = String(text || '').replace(/^﻿/, '');
+  if (!t.trim()) return { error: 'The file is empty.' };
+  if (t.slice(0, 4) === 'PK\u0003\u0004') return { error: 'This is an Excel file. Open it and save as CSV, then upload the CSV.' };
+  if (t.startsWith('%PDF')) return { error: 'This is a PDF. Upload the store list as CSV, TSV or pipe-delimited text.' };
+  if (/\u0000/.test(t.slice(0, 2000))) return { error: 'This looks like a binary file, not text. Upload a CSV, TSV or pipe-delimited store list.' };
+  const rawLines = t.split(/\r?\n/);
+  const delim = detectDelim(rawLines.filter(l => l.trim()));
+  const recs = records(t, delim);
+  if (recs.length < 2) return { error: 'The file needs a header row and at least one store.' };
+  const header = recs[0].f; const col = {};
+  header.forEach((h, i) => { const k = MAP[norm(h)]; if (k && !(k in col)) col[k] = i; });
+  if (!('store_id' in col)) return { error: 'No store column found. Columns seen: ' + header.map(h => h.trim()).filter(Boolean).join(', ') + '. Rename one to "Store ID" or tell the tool which column holds it.' };
+  const has = k => k in col;
+  const get = (r, k) => (has(k) && r.f[col[k]] !== undefined ? String(r.f[col[k]]).trim() : '');
+
+  const rows = recs.slice(1);
+  // As-of time: the newest timestamp anywhere in the file, so an older export is judged on its own date.
+  let latest = 0;
+  rows.forEach(r => ['pos_seen', 'cam_seen', 'audio_seen'].forEach(k => { const w = when(get(r, k)); if (w && w > latest) latest = w; }));
+  const asOf = (opts && opts.asOf) ? when(opts.asOf) : (latest || Date.now());
+  const stale = w => w === null || asOf - w > HOURS_STALE * 3600e3;
+  const ago = w => w === null ? 'never' : (asOf - w >= 48 * 3600e3 ? Math.floor((asOf - w) / 864e5) + ' days ago' : (h => h + (h === 1 ? ' hour ago' : ' hours ago'))(Math.max(1, Math.round((asOf - w) / 3600e3))));
+
+  const seenIds = new Map(); const stores = [];
+  for (const r of rows) {
+    const brand = get(r, 'brand') || 'All stores';
+    const id = get(r, 'store_id'); if (!id) continue;
+    const st = get(r, 'state').toUpperCase().slice(0, 2);
+    const live = isLive(get(r, 'status'));
+    const installMs = when(get(r, 'install_date'));
+    const targetMs = when(get(r, 'golive_target'));
+    const fee = has('fee') ? num(get(r, 'fee')) : (has('arr') && num(get(r, 'arr')) !== null ? num(get(r, 'arr')) / 12 : null);
+    const audioOn = yes(get(r, 'audio_on'));
+    const issues = []; const add = (code, sev, title, fix) => issues.push({ code, sev, title, fix });
+
+    const key = brand + '|' + id;
+    if (seenIds.has(key)) { const first = seenIds.get(key); first.issues.push({ code: 'DUP_STORE', sev: 'warning', title: 'Store ID appears twice (again on line ' + r.line + ')', fix: 'Confirm which record is correct and remove the duplicate. The second row was ignored.' }); continue; }
+
+    const installed = installMs !== null && installMs <= asOf;
+    const waiting = !live && !installed;
+    const checks = [];
+    if (!waiting) {
+      // POS
+      const pos = get(r, 'pos'), posSeen = when(get(r, 'pos_seen'));
+      if (!pos) { add('NO_POS', 'blocker', 'No POS system recorded', 'Confirm which POS this store runs and request the integration.'); checks.push(['POS', 'bad', 'No POS recorded']); }
+      else if (!has('pos_seen')) checks.push(['POS', 'ok', pos]);
+      else if (stale(posSeen)) { add(live ? 'POS_STOPPED' : 'POS_NO_DATA', 'blocker', live ? 'POS data stopped (' + ago(posSeen) + ')' : 'POS connected but no data yet (' + ago(posSeen) + ')', live ? 'Check the POS integration credentials and whether the store changed terminals.' : 'Check the POS integration credentials and run a test transaction.'); checks.push(['POS', 'bad', pos + ', last data ' + ago(posSeen)]); }
+      else checks.push(['POS', 'ok', pos + ', data ' + ago(posSeen)]);
+      // Cameras
+      const cams = num(get(r, 'cameras')), camSeen = when(get(r, 'cam_seen'));
+      if (!cams) { add('NO_CAMERA', 'blocker', 'No cameras registered', 'Register the cameras or confirm the install is complete.'); checks.push(['Cameras', 'bad', 'None registered']); }
+      else if (has('cam_seen') && stale(camSeen)) { add(live ? 'CAM_STOPPED' : 'CAM_NO_DATA', 'blocker', live ? 'Camera feed stopped (' + ago(camSeen) + ')' : 'Cameras registered but no video yet (' + ago(camSeen) + ')', 'Check power and network at the store, then confirm the stream is reaching Meadow.'); checks.push(['Cameras', 'bad', cams + ' registered, last video ' + ago(camSeen)]); }
+      else checks.push(['Cameras', 'ok', cams + ' registered' + (has('cam_seen') ? ', video ' + ago(camSeen) : '')]);
+      // Audio and consent
+      if (audioOn) {
+        const mics = num(get(r, 'mics')), audSeen = when(get(r, 'audio_seen'));
+        if (has('mics') && !mics) { add('NO_MIC', 'blocker', 'Audio is on but no microphones registered', 'Register the microphones or turn audio off for this store.'); checks.push(['Audio', 'bad', 'On, no microphones registered']); }
+        else if (has('audio_seen') && stale(audSeen)) { add(live ? 'AUDIO_STOPPED' : 'AUDIO_NO_DATA', 'blocker', live ? 'Audio feed stopped (' + ago(audSeen) + ')' : 'Audio on but no audio yet (' + ago(audSeen) + ')', 'Check the microphones and that audio is reaching Meadow.'); checks.push(['Audio', 'bad', 'Last audio ' + ago(audSeen)]); }
+        else checks.push(['Audio', 'ok', 'On' + (has('audio_seen') ? ', audio ' + ago(audSeen) : '')]);
+        const flagged = ALL_PARTY.includes(st) ? 'all' : PARTIAL.includes(st) ? 'partial' : '';
+        const done = yes(get(r, 'disclosure')) && yes(get(r, 'signage'));
+        if (flagged && !done) { add('CONSENT', 'blocker', 'Recording consent steps not confirmed in ' + st, (flagged === 'all' ? st + ' generally needs consent from everyone recorded. ' : st + ' has partial or disputed recording rules. ') + 'Confirm staff disclosure and customer signage are done before audio goes live, and check with counsel.'); checks.push(['Consent', 'bad', 'Disclosure or signage not confirmed (' + st + ')']); }
+        else checks.push(['Consent', 'ok', done ? 'Disclosure and signage confirmed' : 'No extra steps flagged for ' + (st || 'this state')]);
+      } else checks.push(['Audio', 'off', 'Off']);
+      if (has('disclosure') && !yes(get(r, 'disclosure')) && !(audioOn && issues.some(i => i.code === 'CONSENT'))) add('NO_DISCLOSURE', 'warning', 'Staff disclosure not signed', 'Have the manager sign the staff disclosure before go-live.');
+    } else checks.push(['Install', 'wait', installMs ? 'Scheduled ' + dayStr(installMs) : 'No install date']);
+    if (!st) add('NO_STATE', 'warning', 'State missing', 'Add the state so consent rules can be checked.');
+    let overdue = 0;
+    if (!live && targetMs !== null && targetMs < asOf) { overdue = Math.floor((asOf - targetMs) / 864e5); if (overdue > 0) add('OVERDUE', 'warning', overdue + ' days past the go-live target (' + dayStr(targetMs) + ')', 'Agree a new date with the customer, or remove the blocker above.'); }
+
+    const blockers = issues.filter(i => i.sev === 'blocker').length;
+    let status;
+    if (live) status = blockers ? 'live_down' : 'live';
+    else if (waiting) status = 'waiting';
+    else status = blockers ? 'blocked' : 'ready';
+    const rec = { brand, id, name: get(r, 'store_name'), state: st, status, line: r.line, issues, blockers, checks, fee, overdue, audioOn, target: targetMs ? dayStr(targetMs) : '' };
+    seenIds.set(key, rec); stores.push(rec);
+  }
+  if (!stores.length) return { error: 'No stores found under the "' + header[col.store_id] + '" column.' };
+
+  const LABEL = { live: 'Live', live_down: 'Live, not reporting', ready: 'Ready to go live', blocked: 'Blocked', waiting: 'Waiting on install' };
+  const brands = {};
+  stores.forEach(s => { const b = brands[s.brand] = brands[s.brand] || { name: s.brand, total: 0, live: 0, live_down: 0, ready: 0, blocked: 0, waiting: 0, feeLive: 0, feeWaiting: 0, feeKnown: false }; b.total++; b[s.status]++; if (s.fee !== null) { b.feeKnown = true; if (s.status === 'live' || s.status === 'live_down') b.feeLive += s.fee; else b.feeWaiting += s.fee; } });
+  const groups = {};
+  stores.forEach(s => s.issues.forEach(i => { const g = groups[i.code] = groups[i.code] || { code: i.code, sev: i.sev, title: i.title.replace(/ in [A-Z]{2}$/, '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\d+ days past.*/, 'Past the go-live target').trim(), fix: i.fix, stores: [] }; g.stores.push(s.brand + ' ' + s.id); }));
+  const rank = { blocker: 0, warning: 1 };
+  const list = Object.values(groups).sort((a, b) => rank[a.sev] - rank[b.sev] || b.stores.length - a.stores.length);
+  const sum = (arr, f) => arr.reduce((a, x) => a + (f(x) || 0), 0);
+  const totals = { stores: stores.length, live: stores.filter(s => s.status === 'live').length, live_down: stores.filter(s => s.status === 'live_down').length, ready: stores.filter(s => s.status === 'ready').length, blocked: stores.filter(s => s.status === 'blocked').length, waiting: stores.filter(s => s.status === 'waiting').length };
+  const feeKnown = stores.some(s => s.fee !== null);
+  const waitingFee = sum(stores.filter(s => !(s.status === 'live' || s.status === 'live_down')), s => s.fee);
+  const liveFee = sum(stores.filter(s => s.status === 'live' || s.status === 'live_down'), s => s.fee);
+  // Closest to live: stores that need the fewest fixes, highest revenue first.
+  const closest = stores.filter(s => s.status === 'ready' || (s.status === 'blocked' && s.blockers <= 1)).sort((a, b) => a.blockers - b.blockers || (b.fee || 0) - (a.fee || 0)).slice(0, 8);
+  return { delim, asOf: dayStr(asOf), asOfMs: asOf, stores, brands: Object.values(brands), groups: list, totals, feeKnown, waitingFee, liveFee, closest, label: LABEL, columns: Object.keys(col), lines: rawLines.length };
+}
+
+function draftNote(result, brandName) {
+  if (result.error) return result.error;
+  const b = result.brands.find(x => x.name === brandName); if (!b) return '';
+  const ss = result.stores.filter(s => s.brand === brandName);
+  const liveN = b.live + b.live_down;
+  const need = ss.filter(s => s.status === 'blocked' || s.status === 'live_down');
+  const by = {};
+  need.forEach(s => s.issues.filter(i => i.sev === 'blocker').forEach(i => { const k = i.code; (by[k] = by[k] || { fix: i.fix, title: i.title.replace(/ in [A-Z]{2}$/, '').replace(/\s*\(.*?\)\s*/g, ' ').trim(), stores: [] }).stores.push(s.id + (s.state ? ' (' + s.state + ')' : '')); }));
+  const ready = ss.filter(s => s.status === 'ready').map(s => s.id);
+  const waiting = ss.filter(s => s.status === 'waiting');
+  let m = 'Hi ' + (brandName === 'All stores' ? 'team' : brandName + ' team') + ',\n\nRollout update as of ' + result.asOf + ': ' + liveN + ' of ' + b.total + ' stores are live.\n';
+  if (ready.length) m += '\nReady to switch on once you give the word (' + ready.length + '): ' + ready.join(', ') + '.\n';
+  const codes = Object.keys(by);
+  if (codes.length) {
+    m += '\nTo take the rest live, here is what we need:\n';
+    codes.forEach((k, i) => { m += '\n' + (i + 1) + '. ' + by[k].title + ' (' + by[k].stores.length + (by[k].stores.length === 1 ? ' store' : ' stores') + '): ' + by[k].stores.join(', ') + '.\n   ' + by[k].fix + '\n'; });
+  }
+  if (waiting.length) m += '\nStill waiting on install (' + waiting.length + '): ' + waiting.map(s => s.id).join(', ') + '.\n';
+  return m + '\nIf any of this is already handled on your side, reply with the store numbers and I will update the board.\n\nThank you';
+}
+
+module.exports = { analyze, draftNote, ALL_PARTY, PARTIAL, money };
+
+return module.exports;})();
+const AgentKit=(function(){const module={exports:{}};const require=function(){return RosterKit};'use strict';
+// An agent that investigates a store roster with tools and returns a ranked action plan.
+// It runs on a server because the API key must stay secret. Without a key, basePlan() gives a rule-based plan.
+const roster = require('./roster');
+const { makeClient } = require('./llm');
+
+const OWNER = {
+  POS_NO_DATA: 'Customer and Meadow support', POS_STOPPED: 'Customer and Meadow support',
+  CAM_NO_DATA: 'Customer', CAM_STOPPED: 'Customer', NO_CAMERA: 'Customer or installer',
+  NO_MIC: 'Customer or installer', AUDIO_NO_DATA: 'Customer', AUDIO_STOPPED: 'Customer',
+  CONSENT: 'Customer, with their counsel', NO_POS: 'Customer', NO_DISCLOSURE: 'Customer',
+  OVERDUE: 'Meadow customer success', NO_STATE: 'Meadow customer success', DUP_STORE: 'Meadow customer success',
+};
+const key = s => s.brand + ' ' + s.id;
+
+// Rule-based plan: no model needed. Ranks fixes by the monthly revenue they unlock.
+function basePlan(R) {
+  const actions = [];
+  const ready = R.stores.filter(s => s.status === 'ready');
+  if (ready.length) actions.push({ title: 'Switch on the stores that are ready', why: 'Installed, all feeds healthy, nothing blocking. This is revenue you can start today.', owner: 'Meadow customer success', stores: ready.map(key), fee: sum(ready) });
+  const byCode = {};
+  R.stores.filter(s => s.status === 'blocked' || s.status === 'live_down').forEach(s => s.issues.filter(i => i.sev === 'blocker').forEach(i => { (byCode[i.code] = byCode[i.code] || { i, list: [] }).list.push(s); }));
+  Object.entries(byCode).forEach(([code, g]) => {
+    const unlocks = g.list.filter(s => s.status === 'blocked' && s.blockers === 1);
+    const down = g.list.filter(s => s.status === 'live_down');
+    actions.push({ title: g.i.title.replace(/ in [A-Z]{2}$/, '').replace(/\s*\(.*?\)\s*/g, ' ').trim(), why: (unlocks.length ? unlocks.length + ' of these ' + (unlocks.length === 1 ? 'store is' : 'stores are') + ' blocked by this alone, so fixing it makes ' + (unlocks.length === 1 ? 'it' : 'them') + ' ready. ' : '') + (down.length ? down.length + ' live ' + (down.length === 1 ? 'store has' : 'stores have') + ' stopped reporting.' : ''), owner: OWNER[code] || 'Customer', stores: g.list.map(key), fee: sum(unlocks), fix: g.i.fix });
+  });
+  actions.sort((a, b) => b.fee - a.fee || b.stores.length - a.stores.length);
+  return { headline: headline(R), actions: actions.map((a, i) => Object.assign({ priority: i + 1 }, a)), emails: R.brands.map(b => ({ brand: b.name, subject: 'Rollout update for ' + b.name, body: roster.draftNote(R, b.name) })), watch: R.stores.filter(s => s.status === 'live_down').map(key), source: 'rules' };
+}
+const sum = arr => arr.reduce((a, s) => a + (s.fee || 0), 0);
+function headline(R) {
+  const T = R.totals; const n = T.live + T.live_down;
+  return n + ' of ' + T.stores + ' stores are live. ' + T.ready + ' can be switched on now' + (R.feeKnown ? ', and ' + roster.money(R.waitingFee) + ' a month is waiting on go-live.' : '.');
+}
+
+// ---- tools the model can call, all read-only on the roster ----
+const TOOLS = [
+  { name: 'get_summary', description: 'Counts by status, per-brand totals, revenue live vs waiting, and the list of problem types with how many stores each affects.', input_schema: { type: 'object', properties: {} } },
+  { name: 'list_stores', description: 'List stores, optionally filtered. Returns brand, id, state, status, monthly fee, days overdue and the problems on each store.', input_schema: { type: 'object', properties: { status: { type: 'string', enum: ['live', 'live_down', 'ready', 'blocked', 'waiting'] }, brand: { type: 'string' }, issue_code: { type: 'string', description: 'A problem code from get_summary, such as POS_NO_DATA' }, limit: { type: 'integer' } } } },
+  { name: 'get_store', description: 'Full checklist for one store.', input_schema: { type: 'object', properties: { brand: { type: 'string' }, id: { type: 'string' } }, required: ['brand', 'id'] } },
+  { name: 'revenue_if_fixed', description: 'If this problem type were fixed everywhere, which blocked stores would become ready and how much monthly revenue would that unlock?', input_schema: { type: 'object', properties: { issue_code: { type: 'string' } }, required: ['issue_code'] } },
+  { name: 'consent_rule', description: 'Whether recording audio in this state is flagged as needing everyone\'s consent. Not legal advice.', input_schema: { type: 'object', properties: { state: { type: 'string' } }, required: ['state'] } },
+  { name: 'submit_plan', description: 'Finish. Submit the ranked plan. Call this exactly once when you have verified your findings with the other tools.', input_schema: { type: 'object', properties: {
+    headline: { type: 'string', description: 'One or two sentences: where rollout stands and the single most valuable thing to do' },
+    answer: { type: 'string', description: 'If the user asked a question, the direct answer in plain language' },
+    actions: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, why: { type: 'string' }, owner: { type: 'string' }, stores: { type: 'array', items: { type: 'string', description: 'Brand and store id exactly as shown, such as "Juniper Grill J104"' } } }, required: ['title', 'why', 'owner', 'stores'] } },
+    watch: { type: 'array', items: { type: 'string' }, description: 'Live stores that need watching, as "Brand id"' } }, required: ['headline', 'actions'] } },
+];
+
+function brief(s) { return { store: key(s), state: s.state, status: s.status, monthly_fee: s.fee, days_overdue: s.overdue || undefined, problems: s.issues.map(i => i.code + ': ' + i.title) }; }
+function runTool(name, a, R) {
+  a = a || {};
+  if (name === 'get_summary') return { as_of: R.asOf, totals: R.totals, monthly_revenue_live: R.liveFee, monthly_revenue_waiting: R.waitingFee, brands: R.brands.map(b => ({ name: b.name, total: b.total, live: b.live, live_not_reporting: b.live_down, ready: b.ready, blocked: b.blocked, waiting: b.waiting })), problems: R.groups.map(g => ({ code: g.code, severity: g.sev, title: g.title, stores_affected: g.stores.length, fix: g.fix })) };
+  if (name === 'list_stores') { let l = R.stores; if (a.status) l = l.filter(s => s.status === a.status); if (a.brand) l = l.filter(s => s.brand.toLowerCase() === String(a.brand).toLowerCase()); if (a.issue_code) l = l.filter(s => s.issues.some(i => i.code === a.issue_code)); const lim = Math.min(Math.max(+a.limit || 40, 1), 60); return { total_matching: l.length, shown: Math.min(l.length, lim), stores: l.slice(0, lim).map(brief) }; }
+  if (name === 'get_store') { const s = R.stores.find(x => x.brand.toLowerCase() === String(a.brand).toLowerCase() && x.id.toLowerCase() === String(a.id).toLowerCase()); if (!s) return { error: 'No such store. Use the brand and id exactly as listed.' }; return Object.assign(brief(s), { checks: s.checks.map(c => c[0] + ': ' + c[2] + (c[1] === 'bad' ? ' (problem)' : '')), fixes: s.issues.map(i => i.fix), target: s.target }); }
+  if (name === 'revenue_if_fixed') { const hit = R.stores.filter(s => s.issues.some(i => i.code === a.issue_code)); if (!hit.length) return { error: 'No stores have that problem code.' }; const unlock = hit.filter(s => s.status === 'blocked' && s.blockers === 1); return { problem: a.issue_code, stores_affected: hit.length, would_become_ready: unlock.map(key), monthly_revenue_unlocked: sum(unlock), still_blocked_by_something_else: hit.filter(s => s.status === 'blocked' && s.blockers > 1).length }; }
+  if (name === 'consent_rule') { const st = String(a.state || '').toUpperCase(); return { state: st, category: roster.ALL_PARTY.includes(st) ? 'generally needs consent from everyone recorded' : roster.PARTIAL.includes(st) ? 'partial or disputed, check with counsel' : 'not flagged by this tool', note: 'Compiled from public legal summaries. Not legal advice.' }; }
+  return { error: 'Unknown tool ' + name };
+}
+
+const SYSTEM = `You are a rollout analyst for a company that installs camera, audio and point-of-sale monitoring in restaurant and retail stores. A customer success manager has loaded a roster of stores. Work out what to do first to get more stores live and revenue started.
+
+Rules:
+- Use the tools to check facts before you state them. Never invent store IDs, counts, dates or dollar figures.
+- Stores are written "Brand id", exactly as the tools return them.
+- Rank actions by monthly revenue unlocked, then by how many stores they affect. Say who owns each action: the customer, Meadow support, or Meadow customer success.
+- Customer emails are generated for you from the roster, so do not write them. Do not give legal advice; for recording consent, say to confirm with their counsel.
+- Plain language, no jargon, no exclamation marks.
+- Finish by calling submit_plan once. If the user asked a question, put the direct answer in "answer".`;
+
+async function runAgent(o) {
+  const R = o.result; const maxTurns = o.maxTurns || 8;
+  const client = o.client || makeClient(o.llm || { provider: 'anthropic', key: o.apiKey, base: (o.baseUrl || 'https://api.anthropic.com').replace(/\/$/, ''), model: o.model || 'claude-sonnet-5-5', label: 'anthropic' }, { fetchImpl: o.fetchImpl, sleep: o.sleep });
+  const first = (o.question ? 'Question from the customer success manager: ' + String(o.question).slice(0, 500) + '\n\nInvestigate with the tools, answer it, and still include the ranked actions.' : 'Investigate this roster and give me the plan for this week.') + '\n\nStarting summary (verify details with the tools before you rely on them):\n' + JSON.stringify(runTool('get_summary', {}, R));
+  client.start(SYSTEM, TOOLS, first);
+  const trace = []; let plan = null; const usage = { input: 0, output: 0 };
+  for (let turn = 0; turn < maxTurns && !plan; turn++) {
+    const r = await client.step(); usage.input += r.usage.input; usage.output += r.usage.output;
+    if (!r.calls.length) { client.nudge('Call submit_plan now with your findings.'); continue; }
+    const results = [];
+    for (const c of r.calls) {
+      if (c.name === 'submit_plan') { plan = c.input || {}; trace.push({ tool: 'submit_plan', note: 'Plan submitted' }); results.push({ id: c.id, content: 'Received.' }); continue; }
+      const out = runTool(c.name, c.input, R); trace.push({ tool: c.name, input: c.input || {}, note: describe(c.name, c.input || {}, out) });
+      results.push({ id: c.id, content: JSON.stringify(out).slice(0, 5000) });
+    }
+    client.addResults(results);
+  }
+  if (!plan) { const b = basePlan(R); b.note = 'The agent did not finish, so this is the rule-based plan.'; return { plan: b, trace, usage }; }
+  return { plan: clean(plan, R), trace, usage, model: client.label };
+}
+function describe(n, a, out) {
+  if (out.error) return 'No result';
+  if (n === 'get_summary') return 'Read the rollout summary';
+  if (n === 'list_stores') return 'Looked at ' + out.shown + ' of ' + out.total_matching + ' stores' + (a.status ? ' that are ' + a.status.replace('_', ' ') : '') + (a.issue_code ? ' with ' + a.issue_code : '') + (a.brand ? ' at ' + a.brand : '');
+  if (n === 'get_store') return 'Opened ' + out.store;
+  if (n === 'revenue_if_fixed') return 'Sized ' + a.issue_code + ': ' + out.would_become_ready.length + ' stores would become ready';
+  if (n === 'consent_rule') return 'Checked recording rules for ' + out.state;
+  return n;
+}
+// The model proposes; the server checks. Unknown stores are dropped and dollars are recomputed from the roster.
+function clean(p, R) {
+  const valid = new Map(R.stores.map(s => [key(s).toLowerCase(), s])); const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const actions = (Array.isArray(p.actions) ? p.actions : []).slice(0, 12).map((a, i) => {
+    const ss = (Array.isArray(a.stores) ? a.stores : []).map(x => valid.get(String(x).toLowerCase())).filter(Boolean);
+    return { priority: i + 1, title: str(a.title, 120), why: str(a.why, 500), owner: str(a.owner, 80), stores: ss.map(key), dropped: (Array.isArray(a.stores) ? a.stores.length : 0) - ss.length, fee: sum(ss.filter(s => s.status !== 'live' && s.status !== 'live_down')) };
+  });
+  // Customer emails are built from the roster, not written by the model, so every store number in them is real.
+  return { headline: str(p.headline, 400), answer: p.answer ? str(p.answer, 1500) : '', actions, emails: R.brands.map(b => ({ brand: b.name, subject: 'Rollout update for ' + b.name, body: roster.draftNote(R, b.name) })), watch: (Array.isArray(p.watch) ? p.watch : []).filter(x => valid.has(String(x).toLowerCase())).slice(0, 30).map(String), source: 'agent' };
+}
+module.exports = { runAgent, basePlan, runTool, TOOLS, clean, headline };
+
+return module.exports;})();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ORDER=['live','live_down','ready','blocked','waiting'];
+const NAME={live:'Live',live_down:'Live, not reporting',ready:'Ready to go live',blocked:'Blocked',waiting:'Waiting on install'};
+let R=null,filter='all',sel=null,fname='';
+// start-screen preview
+(function(){const p='live live live live live ready live blocked live live live_down live ready live live blocked waiting live live ready live live waiting live blocked live live live ready live blocked live live waiting live live live live ready live live live blocked live waiting'.split(' ');$('pvgrid').innerHTML=p.map((s,i)=>'<span class="t '+s+'" style="animation-delay:'+(i*14)+'ms"></span>').join('')})();
+function showErr(m){const e=$('err');e.textContent=m;e.style.display=m?'block':'none'}
+let CUR_TEXT='';
+function apiBase(){let b=(window.APP_CONFIG&&APP_CONFIG.apiBase)||'';const q=new URLSearchParams(location.search).get('api');try{if(q){localStorage.setItem('apiBase',q)}if(!b)b=localStorage.getItem('apiBase')||''}catch(e){if(q)b=q}return (q||b).replace(/\/$/,'')}
+let API=apiBase();
+function run(text,name){showErr('');CUR_TEXT=text;fname=name||'store list';const r=RosterKit.analyze(text,{});if(r.error){showErr(r.error);return}R=r;filter='all';sel=null;render()}
+function render(){
+ $('start').style.display='none';$('res').style.display='block';window.scrollTo(0,0);
+ const T=R.totals,liveN=T.live+T.live_down;
+ $('head').textContent=liveN+' of '+T.stores+' stores are live';
+ $('subhead').textContent=fname+', '+R.brands.length+(R.brands.length===1?' brand':' brands')+', as of '+R.asOf+(T.live_down?'. '+T.live_down+' live '+(T.live_down===1?'store has':'stores have')+' stopped reporting.':'.');
+ $('bar').innerHTML=ORDER.map(k=>T[k]?'<i style="flex:'+T[k]+';background:var(--'+({live_down:'down',waiting:'wait'}[k]||k)+')" title="'+NAME[k]+': '+T[k]+'"></i>':'').join('');
+ $('bar').setAttribute('aria-label',ORDER.map(k=>NAME[k]+' '+T[k]).join(', '));
+ const t=[['Ready to switch on',T.ready,'installed, feeds healthy, nothing blocking'],['Blocked',T.blocked,R.groups.filter(g=>g.sev==='blocker').length+' kinds of problem'],['Waiting on install',T.waiting,'no hardware in place yet']];
+ let h=t.map(x=>'<div class="tile"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div><div class="n">'+x[2]+'</div></div>').join('');
+ h+=R.feeKnown?'<div class="tile dark"><div class="k">Monthly revenue not live yet</div><div class="v">'+RosterKit.money(R.waitingFee)+'</div><div class="n">'+RosterKit.money(R.liveFee)+' a month is live today</div></div>':'<div class="tile dark"><div class="k">Revenue not live yet</div><div class="v">n/a</div><div class="n">Add a monthly fee column to see it</div></div>';
+ $('tiles').innerHTML=h;
+ $('filters').innerHTML='<button class="chip'+(filter==='all'?' on':'')+'" data-f="all">All stores '+T.stores+'</button>'+ORDER.filter(k=>T[k]).map(k=>'<button class="chip'+(filter===k?' on':'')+'" data-f="'+k+'">'+NAME[k]+' '+T[k]+'</button>').join('');
+ $('filters').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render2()});
+ $('brandSel').innerHTML=R.brands.map(b=>'<option>'+esc(b.name)+'</option>').join('');
+ $('brandSel').onchange=note;note();
+ groups();render2();
+}
+function render2(){
+ $('filters').querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.f===filter));
+ $('board').innerHTML=R.brands.map(b=>{
+  const ss=R.stores.filter(s=>s.brand===b.name),n=b.live+b.live_down;
+  const bar='<div class="bar" style="height:8px;margin-bottom:12px">'+ORDER.map(k=>b[k]?'<i style="flex:'+b[k]+';background:var(--'+({live_down:'down',waiting:'wait'}[k]||k)+')"></i>':'').join('')+'</div>';
+  return '<div class="brand"><div class="bh"><b>'+esc(b.name)+'</b><span>'+n+' of '+b.total+' live'+(b.blocked?', '+b.blocked+' blocked':'')+(b.ready?', '+b.ready+' ready':'')+'</span></div>'+bar+
+  '<div class="grid">'+ss.map(s=>'<button class="t '+s.status+(filter!=='all'&&filter!==s.status?' dim':'')+(sel===s?' sel':'')+'" data-i="'+R.stores.indexOf(s)+'" aria-label="'+esc(s.brand+' '+s.id+', '+NAME[s.status])+'" title="'+esc(s.id+': '+NAME[s.status])+'">'+esc(s.id)+'</button>').join('')+'</div></div>'}).join('');
+ $('board').querySelectorAll('.t').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+}
+function pick(i){sel=R.stores[i];render2();const s=sel;
+ $('detail').innerHTML='<h3>'+esc(s.brand+' '+s.id)+'</h3><div class="sub" style="margin-bottom:10px">'+(s.name&&s.name!==s.brand+' '+s.id?esc(s.name)+', ':'')+(s.state?esc(s.state):'state not set')+(s.fee!==null?', '+RosterKit.money(s.fee)+' a month':'')+'</div><span class="st '+s.status+'">'+NAME[s.status]+'</span><div style="margin-top:12px">'+
+  s.checks.map(c=>'<div class="chk"><span class="ic '+c[1]+'">'+({ok:'✓',bad:'✕',off:'–',wait:'…'})[c[1]]+'</span><span class="l">'+esc(c[0])+'</span><span class="d">'+esc(c[2])+'</span></div>').join('')+'</div>'+
+  s.issues.map(i=>'<div class="iss '+i.sev+'"><b>'+esc(i.title)+'</b><span>'+esc(i.fix)+'</span></div>').join('')+(s.issues.length?'':'<div class="empty" style="margin-top:8px">Nothing blocking this store.</div>');
+ if(window.innerWidth<980)$('detail').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function groups(){
+ $('groups').innerHTML=R.groups.length?R.groups.map(g=>'<div class="grp"><div class="gh"><span class="c'+(g.sev==='warning'?' w':'')+'">'+g.stores.length+'</span><span class="ft">'+esc(g.title)+'</span></div><div class="fx">'+esc(g.fix)+'</div><div class="chips">'+g.stores.slice(0,24).map(x=>'<button data-s="'+esc(x)+'">'+esc(x)+'</button>').join('')+(g.stores.length>24?'<span class="empty">+'+(g.stores.length-24)+' more</span>':'')+'</div></div>').join(''):'<div class="empty">Nothing is holding up rollout.</div>';
+ $('groups').querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{const i=R.stores.findIndex(s=>s.brand+' '+s.id===b.dataset.s);if(i>=0)pick(i)});
+ $('close').innerHTML=R.closest.length?R.closest.map(s=>'<div class="close" data-i="'+R.stores.indexOf(s)+'"><div><b>'+esc(s.brand+' '+s.id)+'</b><small>'+(s.status==='ready'?'Ready: switch it on':esc((s.issues.find(i=>i.sev==='blocker')||{}).title||''))+'</small></div><div>'+(s.fee!==null?RosterKit.money(s.fee)+'/mo':'')+'</div></div>').join(''):'<div class="empty">No stores are one fix away.</div>';
+ $('close').querySelectorAll('.close').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+}
+function note(){$('msg').value=RosterKit.draftNote(R,$('brandSel').value)}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').value)}catch(e){$('msg').select();document.execCommand('copy')}$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy note',1500)};
+$('dl').onclick=()=>{const T=R.totals;let md='# Rollout report: '+fname+'\n\nAs of '+R.asOf+'. '+(T.live+T.live_down)+' of '+T.stores+' stores live, '+T.ready+' ready, '+T.blocked+' blocked, '+T.waiting+' waiting on install.\n\n';if(R.feeKnown)md+='Monthly revenue not live yet: '+RosterKit.money(R.waitingFee)+'.\n\n';md+='## What is holding up rollout\n\n'+R.groups.map(g=>'- ['+g.sev+'] '+g.title+' ('+g.stores.length+'): '+g.fix+'\n  Stores: '+g.stores.join(', ')).join('\n')+'\n\n---\n\n'+$('msg').value;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download='rollout-report.md';a.click()};
+$('again').onclick=()=>{$('planout').innerHTML='';$('steps').innerHTML='';$('res').style.display='none';$('start').style.display='grid';$('file').value='';showErr('')};
+$('choose').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(f)readFile(f)};
+function readFile(f){const r=new FileReader();r.onload=()=>{let t=r.result;if(/^PK\u0003\u0004/.test(t))t='PK\u0003\u0004';run(t,f.name)};r.onerror=()=>showErr('That file could not be read.');r.readAsText(f)}
+const drop=$('drop');['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)readFile(f)});
+$('pasteBtn').onclick=()=>{$('paste').style.display='block';$('goRow').style.display='flex';$('paste').focus()};
+$('go').onclick=()=>run($('paste').value,'pasted list');
+$('sample').onclick=async()=>{try{const r=await fetch('samples/sample-rollout.csv');if(!r.ok)throw 0;run(await r.text(),'sample-rollout.csv')}catch(e){showErr('The sample could not be loaded. Upload a file instead.')}};
+
+// ---- agent ----
+let agentCfg=null;
+async function loadCfg(){
+ try{const r=await fetch(API+'/api/agent');if(!r.ok)throw 0;agentCfg=await r.json();if(typeof agentCfg.enabled!=='boolean')throw 0}catch(e){agentCfg={enabled:false,needsCode:false,static:true}}
+ $('livebox').style.display=agentCfg.feed?'flex':'none';
+ $('code').style.display=agentCfg.needsCode?'block':'none';$('connect').style.display=agentCfg.static?'flex':'none';
+ $('amode').textContent=agentCfg.static?'Not connected to an agent. The board runs in your browser; the AI agent needs your own backend. Paste its address below, or deploy one (see the README).':agentCfg.enabled?'AI agent on ('+(agentCfg.provider||'model')+(agentCfg.model?', '+agentCfg.model:'')+'). It checks the roster with tools before it answers.':'No model is set up on the server, so you get the rule-based plan.'}
+$('live').onclick=async()=>{const b=$('live');b.disabled=true;$('livenote').textContent='Loading';try{const r=await fetch(API+'/api/feed',{headers:{'x-access-code':$('lcode').value}});const j=await r.json();if(!r.ok){$('livenote').textContent='';showErr(j.error||'Could not load live data.');return}$('livenote').textContent='';run(j.csv,'live feed')}catch(e){$('livenote').textContent='';showErr('Could not reach the server.')}finally{b.disabled=false}};
+function connect(){const v=($('apiurl').value||'').trim().replace(/\/$/,'');if(!/^https?:\/\//.test(v)){$('amode').textContent='Enter the full address, starting with https://';return}try{localStorage.setItem('apiBase',v)}catch(e){}API=v;$('amode').textContent='Connecting';loadCfg()}
+$('conbtn').onclick=connect;
+function steps(list){$('steps').innerHTML=list.map(x=>'<li>'+esc(x)+'</li>').join('')}
+function planHtml(p,mode){
+ let h='<div class="plan"><p class="hl">'+esc(p.headline)+'</p>'+(p.answer?'<div class="ans">'+esc(p.answer)+'</div>':'')+(p.note?'<div class="mode">'+esc(p.note)+'</div>':'')+(mode==='rules'?'<div class="mode">Rule-based plan</div>':'');
+ h+=p.actions.map(a=>'<div class="act"><span class="n">'+a.priority+'</span><div><b>'+esc(a.title)+'</b><div class="why">'+esc(a.why)+'</div><div class="own">Owner: '+esc(a.owner)+'</div><div class="chips">'+a.stores.slice(0,14).map(x=>'<button data-s="'+esc(x)+'">'+esc(x)+'</button>').join('')+(a.stores.length>14?'<span class="empty">+'+(a.stores.length-14)+' more</span>':'')+'</div></div><div class="fee">'+(a.fee?RosterKit.money(a.fee)+'<small>a month in scope</small>':'')+'</div></div>').join('');
+ if(p.watch&&p.watch.length)h+='<div class="why" style="margin-top:12px"><b>Watch:</b> '+p.watch.map(esc).join(', ')+'</div>';
+ h+='<div style="margin-top:14px"><b>Customer emails</b></div>'+p.emails.map((e,i)=>'<details class="em"><summary>'+esc(e.brand)+': '+esc(e.subject)+'</summary><div><textarea id="em'+i+'" aria-label="Email to '+esc(e.brand)+'">'+esc(e.body)+'</textarea><button class="btn" data-c="'+i+'">Copy email</button></div></details>').join('')+'</div>';
+ $('planout').innerHTML=h;
+ $('planout').querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{const i=R.stores.findIndex(s=>s.brand+' '+s.id===b.dataset.s);if(i>=0){pick(i);$('detail').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+ $('planout').querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const v=$('em'+b.dataset.c).value;try{await navigator.clipboard.writeText(v)}catch(e){$('em'+b.dataset.c).select();document.execCommand('copy')}b.textContent='Copied';setTimeout(()=>b.textContent='Copy email',1500)});
+}
+$('plan').onclick=async()=>{
+ if(!R)return;if(!agentCfg)await loadCfg();
+ const btn=$('plan');btn.disabled=true;btn.innerHTML='<span class="spin"></span>Working';$('planout').innerHTML='';steps(['Reading the roster']);
+ try{
+  let out=null;
+  if(!agentCfg.static){const r=await fetch(API+'/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({csv:CUR_TEXT,question:$('q').value.trim(),code:$('code').value})});out=await r.json();if(!r.ok&&!out.plan){steps([]);$('planout').innerHTML='<div class="err" style="display:block">'+esc(out.error||'The agent could not run.')+'</div>';return}if(out.error)out.plan.note=out.error}
+  if(!out)out={plan:AgentKit.basePlan(R),trace:[],mode:'rules'};
+  steps((out.trace||[]).map(t=>t.note));planHtml(out.plan,out.mode||out.plan.source);
+ }catch(e){steps([]);$('planout').innerHTML='<div class="err" style="display:block">The agent could not run. '+esc(e.message||'')+'</div>'}
+ finally{btn.disabled=false;btn.textContent='Plan this week'}
+};
+loadCfg();
+</script>
+</body>
+</html>
